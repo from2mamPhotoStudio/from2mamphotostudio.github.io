@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>料金の確認とご予約の申し込み｜FROM2MAM PHOTO STUDIO</title>
+<meta name="description" content="プランとオプションを選ぶと、合計金額がわかります。ご希望の日時を3つ選んで、LINE でお申し込みください。この申し込みの時点では、ご予約は確定していません。">
+
+<meta property="og:title" content="料金の確認とご予約の申し込み｜FROM2MAM PHOTO STUDIO">
+<meta property="og:description" content="プランとオプションを選ぶと、合計金額がわかります。ご希望の日時を3つ選んで、LINE でお申し込みください。この申し込みの時点では、ご予約は確定していません。">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:site_name" content="FROM2MAM PHOTO STUDIO">
+
+<meta name="twitter:card" content="summary">
+<meta name="robots" content="noindex">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400&amp;family=Shippori+Mincho:wght@400&amp;display=swap">
+<link rel="stylesheet" href="assets/css/style.css?v=20261202-33">
+<script>document.documentElement.className += ' js';</script>
+</head>
+<body class="page-sub">
+<a class="skip-link" href="#main">本文へ移動</a>
+
+<header class="site-header" id="site-header">
+  <div class="site-header__inner">
+    <a class="logo" href="index.html" aria-label="FROM2MAM PHOTO STUDIO ページの先頭へ">
+      <span class="logo__mark" id="logo-mark" hidden></span>
+      <span class="logo__text">
+        <span class="logo__name" lang="en">FROM2MAM</span>
+        <span class="logo__sub" lang="en">Photo Studio</span>
+      </span>
+    </a>
+    <button class="nav-toggle" type="button" id="nav-toggle" aria-expanded="false" aria-controls="global-nav" aria-label="メニューを開く">
+      <span class="nav-toggle__text" lang="en" aria-hidden="true">Menu</span>
+      <span class="nav-toggle__lines" aria-hidden="true"></span>
+    </button>
+    <nav class="global-nav" id="global-nav" aria-label="メインメニュー">
+      <ul class="global-nav__list" role="list">
+        <li><a href="index.html#concept"><span class="global-nav__en" lang="en">Concept</span><span class="global-nav__ja">コンセプト</span></a></li>
+        <li><a href="index.html#menu"><span class="global-nav__en" lang="en">Menu</span><span class="global-nav__ja">撮影メニュー</span></a></li>
+        <li><a href="index.html#studio"><span class="global-nav__en" lang="en">Studio</span><span class="global-nav__ja">スタジオ案内</span></a></li>
+        <li><a href="index.html#photographer"><span class="global-nav__en" lang="en">Photographer</span><span class="global-nav__ja">カメラマン紹介</span></a></li>
+        <li><a href="index.html#reservation"><span class="global-nav__en" lang="en">Reservation</span><span class="global-nav__ja">ご予約について</span></a></li>
+      </ul>
+      <p class="global-nav__info" data-bind="studio-line">大阪府和泉市国分町625｜完全予約制</p>
+    </nav>
+  </div>
+</header>
+
+<main id="main" data-page="reserve">
+
+  <section class="section page-head" aria-labelledby="page-title">
+    <div class="container">
+      <p class="back"><a class="text-link" id="back-link" href="index.html#menu">← 撮影メニューの一覧へ</a></p>
+      <div class="section-head">
+        <p class="section-head__label" aria-hidden="true"><span class="section-head__rule"></span><span lang="en">Reservation Request</span></p>
+        <h1 class="section-head__title" id="page-title">
+          <span class="section-head__en" lang="en">Request</span>
+          <span class="section-head__ja">料金の確認と、ご予約の申し込み</span>
+        </h1>
+        <p class="section-head__text">プランとオプションを選ぶと、合計金額がわかります。ご希望の日時を3つ選んで、LINE でお申し込みください。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--band reserve" aria-label="お申し込みの内容">
+    <div class="container reserve__grid">
+      <form class="reserve__form" id="reserve-form" novalidate onsubmit="return false;">
+
+        <fieldset class="field-group">
+          <legend class="field-group__title"><span class="field-group__no" aria-hidden="true">1</span>プラン</legend>
+          <p class="field-group__menu" id="rv-menu"></p>
+          <div class="choice-list" id="rv-plans"></div>
+        </fieldset>
+
+        <fieldset class="field-group" id="rv-options-group">
+          <legend class="field-group__title"><span class="field-group__no" aria-hidden="true">2</span>オプション<span class="field-group__opt">（必要なものだけ）</span></legend>
+          <div class="qty-list" id="rv-options"></div>
+        </fieldset>
+
+        <fieldset class="field-group">
+          <legend class="field-group__title"><span class="field-group__no" aria-hidden="true">3</span>商品</legend>
+          <div class="qty-list" id="rv-products"></div>
+          <p class="note" id="rv-products-note">アルバムなどの商品のご案内は、ただいま準備中です。撮影のあとにゆっくりお選びいただけます。</p>
+        </fieldset>
+
+        <fieldset class="field-group">
+          <legend class="field-group__title"><span class="field-group__no" aria-hidden="true">4</span>ご希望の撮影日時<span class="field-group__req">（第1〜第3希望すべて必須）</span></legend>
+          <p class="note">スタジオが空き状況を確認して、LINE でお返事します。3つとも違う日時をお選びください。カレンダーの「○」の日を押すと、希望日に入ります。</p>
+          <div class="cal" id="rv-cal" hidden></div>
+          <div class="date-rows" id="rv-dates"></div>
+        </fieldset>
+
+        <fieldset class="field-group">
+          <legend class="field-group__title"><span class="field-group__no" aria-hidden="true">5</span>お客様について</legend>
+          <p class="note field-group__lead">入力された内容は、このページからは送信されません。LINE で送る申し込み文にだけ入ります。</p>
+          <div class="field">
+
+            <label class="field__label" for="rv-name"><span id="rv-name-label">お名前</span><span class="field__req">（必須）</span></label>
+            <input class="field__input" type="text" id="rv-name" autocomplete="name" required aria-describedby="rv-name-err">
+            <p class="field__error" id="rv-name-err" hidden></p>
+          </div>
+          <div class="field">
+            <label class="field__label" for="rv-tel">連絡先（電話番号）<span class="field__req">（必須）</span></label>
+            <input class="field__input" type="tel" id="rv-tel" autocomplete="tel" inputmode="tel" required aria-describedby="rv-tel-help rv-tel-err">
+            <p class="note" id="rv-tel-help">ハイフンなしの数字でお書きください（例：09000000000）。</p>
+            <p class="field__error" id="rv-tel-err" hidden></p>
+          </div>
+
+          <div class="child-fields" id="rv-child" hidden>
+            <p class="child-fields__title">お子さまについて</p>
+            <p class="note">ごきょうだいがいる場合は、ご要望の欄にお書きください。</p>
+            <div class="field">
+              <label class="field__label" for="rv-child-name">お子さまのお名前<span class="field__req">（必須）</span></label>
+              <input class="field__input" type="text" id="rv-child-name" autocomplete="off" aria-describedby="rv-child-name-err">
+              <p class="field__error" id="rv-child-name-err" hidden></p>
+            </div>
+            <div class="field">
+              <label class="field__label" for="rv-child-birth">お子さまの生年月日<span class="field__req">（必須）</span></label>
+              <input class="field__input" type="date" id="rv-child-birth" autocomplete="off" aria-describedby="rv-child-birth-err">
+              <p class="field__error" id="rv-child-birth-err" hidden></p>
+            </div>
+            <fieldset class="field field--radios" id="rv-child-sex" aria-describedby="rv-child-sex-err">
+              <legend class="field__label">性別<span class="field__req">（必須）</span></legend>
+              <div class="radio-row">
+                <label class="qty__check"><input type="radio" name="child-sex" id="rv-child-sex-1" value="Boy（男の子）"><span><span lang="en">Boy</span>（男の子）</span></label>
+                <label class="qty__check"><input type="radio" name="child-sex" id="rv-child-sex-2" value="Girl（女の子）"><span><span lang="en">Girl</span>（女の子）</span></label>
+                <label class="qty__check"><input type="radio" name="child-sex" id="rv-child-sex-3" value="Other（その他・回答しない）"><span><span lang="en">Other</span>（その他・回答しない）</span></label>
+              </div>
+              <p class="field__error" id="rv-child-sex-err" hidden></p>
+            </fieldset>
+          </div>
+
+          <div class="child-fields" id="rv-pet" hidden>
+            <p class="child-fields__title">ペットについて</p>
+            <p class="note">2頭以上のときは、ご要望の欄にお書きください。</p>
+            <div class="field">
+              <label class="field__label" for="rv-pet-kind">種類（犬種・猫種など）<span class="field__req">（必須）</span></label>
+              <input class="field__input" type="text" id="rv-pet-kind" autocomplete="off" aria-describedby="rv-pet-kind-err">
+              <p class="field__error" id="rv-pet-kind-err" hidden></p>
+            </div>
+            <div class="field">
+              <label class="field__label" for="rv-pet-color">毛の色<span class="field__req">（必須）</span></label>
+              <input class="field__input" type="text" id="rv-pet-color" autocomplete="off" aria-describedby="rv-pet-color-err">
+              <p class="field__error" id="rv-pet-color-err" hidden></p>
+            </div>
+            <div class="field">
+              <label class="field__label" for="rv-pet-birth">生年月日<span class="field__req" id="rv-pet-birth-req">（必須）</span></label>
+              <div class="field__inline">
+                <input class="field__input" type="date" id="rv-pet-birth" autocomplete="off" aria-describedby="rv-pet-birth-err">
+                <label class="qty__check"><input type="checkbox" id="rv-pet-birth-unknown"><span>わからない</span></label>
+              </div>
+              <p class="field__error" id="rv-pet-birth-err" hidden></p>
+            </div>
+            <div class="field">
+              <label class="field__label" for="rv-pet-name">ペットのお名前<span class="field__opt">（任意）</span></label>
+              <input class="field__input" type="text" id="rv-pet-name" autocomplete="off">
+            </div>
+          </div>
+
+          <div class="child-fields" id="rv-occasion-box" hidden>
+            <div class="field">
+              <label class="field__label" for="rv-occasion">何のお祝いか<span class="field__req">（必須）</span></label>
+              <select class="field__input" id="rv-occasion" aria-describedby="rv-occasion-err">
+                <option value="">選んでください</option>
+              </select>
+              <p class="field__error" id="rv-occasion-err" hidden></p>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field__label" for="rv-memo">ご要望・ご質問<span class="field__opt">（任意）</span></label>
+            <textarea class="field__input" id="rv-memo" rows="4" aria-describedby="rv-memo-help"></textarea>
+            <p class="note" id="rv-memo-help">撮影する人数、お子さまの年齢、ペットの種類など、わかる範囲でお書きください。</p>
+          </div>
+        </fieldset>
+
+        <div class="form-errors" id="rv-errors" role="alert" tabindex="-1" hidden></div>
+        <p class="note stale-note" id="rv-stale" role="status" hidden>内容が変わりました。もう一度「申し込み内容を作る」を押してください。</p>
+        <button class="btn btn--primary" type="submit">申し込み内容を作る</button>
+        <div class="total-bar" aria-hidden="true"><span>いまの合計</span><span class="total-bar__num" id="rv-total-bar"></span></div>
+        <p class="note">ここで入力した内容は、このページの中だけで使います。どこにも自動で送信されません。</p>
+      </form>
+
+      <aside class="reserve__summary" aria-labelledby="sum-title">
+        <h2 class="reserve__summary-title" id="sum-title">お見積り</h2>
+        <div id="rv-summary"></div>
+        <p class="visually-hidden" id="rv-live" aria-live="polite"></p>
+        <p class="note" data-bind="booking-notice"></p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section" id="rv-result" aria-labelledby="result-title" hidden>
+    <div class="container result">
+      <div class="section-head">
+        <p class="section-head__label" aria-hidden="true"><span class="section-head__rule"></span><span lang="en">Send by LINE</span></p>
+        <h2 class="section-head__title" id="result-title" tabindex="-1">
+          <span class="section-head__en" lang="en">Almost done</span>
+          <span class="section-head__ja">この内容を、LINE で送ってください</span>
+        </h2>
+        <p class="section-head__text" id="rv-result-lead">まだ送信されていません。下のボタンで内容をコピーして LINE を開き、トーク画面に貼り付けて送ってください。</p>
+      </div>
+      <label class="field__label" for="rv-message">申し込み内容</label>
+      <textarea class="field__input result__text" id="rv-message" rows="16" readonly></textarea>
+      <div class="result__actions">
+        <button class="btn btn--primary" type="button" id="rv-copy-open">コピーして LINE を開く</button>
+        <button class="btn" type="button" id="rv-copy">内容をコピーするだけ</button>
+      </div>
+      <p class="note" id="rv-copy-status" role="status"></p>
+      <p class="note" data-bind="booking-notice"></p>
+      <h3 class="result__sub">キャンセルについて</h3>
+      <ul class="bullet-list" id="rv-cancel"></ul>
+    </div>
+  </section>
+
+  <noscript><div class="container section"><p class="note">料金の計算とお申し込みには JavaScript が必要です。ご予約・お問い合わせは LINE でも承ります。</p></div></noscript>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <p class="site-footer__logo" id="footer-logo" lang="en">FROM2MAM PHOTO STUDIO</p>
+    <p class="site-footer__concept label" lang="en">Cover Story</p>
+    <p class="site-footer__info" data-bind="studio-line">大阪府和泉市国分町625｜完全予約制</p>
+    <nav class="site-footer__nav" aria-label="フッターメニュー">
+      <ul role="list">
+        <li><a href="index.html#concept"><span lang="en">Concept</span><span class="visually-hidden">コンセプト</span></a></li>
+        <li><a href="index.html#menu"><span lang="en">Menu</span><span class="visually-hidden">撮影メニュー</span></a></li>
+        <li><a href="index.html#studio"><span lang="en">Studio</span><span class="visually-hidden">スタジオ案内</span></a></li>
+        <li><a href="index.html#photographer"><span lang="en">Photographer</span><span class="visually-hidden">カメラマン紹介</span></a></li>
+        <li><a href="index.html#reservation"><span lang="en">Reservation</span><span class="visually-hidden">ご予約について</span></a></li>
+        <li><a href="#main">ページの先頭へ</a></li>
+      </ul>
+    </nav>
+    <p class="site-footer__copy"><span lang="en">© FROM2MAM PHOTO STUDIO</span></p>
+  </div>
+</footer>
+
+<script src="data/site-data.js?v=20261202-33"></script>
+<script src="assets/js/main.js?v=20261202-33"></script>
+<script src="assets/js/pages.js?v=20261202-33"></script>
+</body>
+</html>
