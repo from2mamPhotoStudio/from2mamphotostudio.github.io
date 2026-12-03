@@ -448,7 +448,7 @@ window.FROM2MAM_DATA = {
       note: "平日のお参り用レンタルは、プランに含まれています。" },
     { id: "omairi-dressing", name: "平日お参り時の着付け・ヘアセット", price: 3300, priceStatus: "confirmed", unit: "回", maxQty: null,
       appliesTo: ["shichigosan"], note: "" },
-    { id: "trip", name: "出張撮影（スタジオから30分以内）", price: 8800, priceStatus: "confirmed", unit: "回", maxQty: null,
+    { id: "trip", name: "出張撮影（スタジオから30分以内）", price: 8800, priceStatus: "confirmed", unit: "回", maxQty: 1,
       appliesTo: ["baby", "newborn", "100days", "shichigosan", "birthday", "omiyamairi", "seijin", "graduation", "pet", "anniversary", "maternity", "kanreki"], note: "スタジオから30分以内の場所への出張です。駐車場代はいただきません。" }
   ],
 
