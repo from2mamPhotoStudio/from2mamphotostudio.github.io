@@ -809,3 +809,16 @@ html.is-lightbox-open, html.is-lightbox-open body { overflow: hidden; }
 
 .ig-link { display: inline-flex; align-items: center; gap: 0.45em; }
 .ig-icon { width: 1.15em; height: 1.15em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; }
+
+.faq { border-top: 1px solid var(--color-rule); }
+.faq__list { margin-top: var(--space-7); border-top: 1px solid var(--color-rule); max-width: 880px; }
+.faq__item { border-bottom: 1px solid var(--color-rule); }
+.faq__q { display: flex; gap: var(--space-4); align-items: baseline; padding: var(--space-5) var(--space-6) var(--space-5) 0; cursor: pointer; list-style: none; position: relative; font-family: var(--font-jp-serif); font-size: var(--fs-jp-title); letter-spacing: 0.06em; line-height: 1.7; }
+.faq__q::-webkit-details-marker { display: none; }
+.faq__q::after { content: "+"; position: absolute; right: 4px; top: var(--space-5); font-family: var(--font-display); font-size: 1.4em; line-height: 1; color: var(--color-ink-soft, inherit); transition: transform var(--dur-fast, .2s) ease; }
+.faq__item[open] .faq__q::after { transform: rotate(45deg); }
+.faq__mark { font-family: var(--font-display); font-size: 1.3em; color: var(--color-brown, inherit); flex: none; }
+.faq__a { padding: 0 var(--space-6) var(--space-6) calc(1.3em + var(--space-4)); line-height: 2; }
+.faq__a .bullet-list { margin-top: var(--space-3); }
+@media (hover: hover) { .faq__q:hover .faq__q-text { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; } }
+.faq__q:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; }

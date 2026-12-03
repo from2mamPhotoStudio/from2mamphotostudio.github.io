@@ -242,6 +242,45 @@
     }
   });
 
+  function faqAuto(kind) {
+    var ms = (DATA.menus || []).filter(function (m) { return m && m.published !== false && m.plans && m.plans.length; })
+      .sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
+    var yenT = function (n) { return n.toLocaleString('ja-JP') + '円'; };
+    if (kind === 'prices') {
+      var all = [];
+      ms.forEach(function (m) { m.plans.forEach(function (p) { if (typeof p.price === 'number') all.push(p.price); }); });
+      var items = ms.map(function (m) {
+        return m.plans.length === 1 ? m.name.ja + '：' + yenT(m.plans[0].price)
+          : m.name.ja + '：' + m.plans.map(function (p) { return p.name + ' ' + yenT(p.price); }).join('／');
+      });
+      return { text: 'FROM2MAM PHOTO STUDIO の撮影料金は、プランごとに ' + yenT(Math.min.apply(null, all)) + '〜' + yenT(Math.max.apply(null, all)) + '（税込）です。', items: items };
+    }
+    var groups = [], idx = {};
+    ms.forEach(function (m) {
+      var ds = {}; m.plans.forEach(function (p) { if (p.duration) (ds[p.duration] = ds[p.duration] || []).push(p.name); });
+      var keys = Object.keys(ds);
+      keys.forEach(function (d) {
+        var label = keys.length === 1 ? m.name.ja : m.name.ja + '（' + ds[d].join('・') + '）';
+        if (!(d in idx)) { idx[d] = groups.length; groups.push([d, []]); }
+        groups[idx[d]][1].push(label);
+      });
+    });
+    return { text: 'FROM2MAM PHOTO STUDIO の撮影時間は、メニューやプランによって変わります（目安）。', items: groups.map(function (g) { return g[0] + '：' + g[1].join('・'); }) };
+  }
+  safe(function faq() {
+    var list = document.getElementById('faq-list');
+    if (!list || list.children.length || !Array.isArray(DATA.faq)) return;
+    DATA.faq.forEach(function (f) {
+      if (!f || !f.q) return;
+      var d = el('details', 'faq__item'), s = el('summary', 'faq__q');
+      s.appendChild(el('span', 'faq__mark', 'Q')); s.appendChild(el('span', 'faq__q-text', f.q));
+      var a = el('div', 'faq__a'), ans = f.auto ? faqAuto(f.auto) : { text: f.a || '', items: [] };
+      a.appendChild(el('p', null, ans.text));
+      if (ans.items.length) { var ul = el('ul', 'bullet-list'); ans.items.forEach(function (t) { ul.appendChild(el('li', null, t)); }); a.appendChild(ul); }
+      d.appendChild(s); d.appendChild(a); list.appendChild(d);
+    });
+  });
+
   safe(function footerContact() {
     var c = DATA.contact && DATA.contact.current;
     var ul = document.querySelector('.site-footer__nav ul');
