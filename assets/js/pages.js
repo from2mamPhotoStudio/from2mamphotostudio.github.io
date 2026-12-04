@@ -227,7 +227,7 @@
     var ext = F.externalUrlOf ? F.externalUrlOf(m) : '';
     if (ext) { location.replace(ext); return; }
     var no = menus.indexOf(m) + 1;
-    document.title = m.name.ja + '｜FROM2MAM PHOTO STUDIO';
+    document.title = m.name.ja + '｜大阪府和泉市のフォトスタジオ FROM2MAM PHOTO STUDIO';
     $('menu-no').textContent = pad(no);
     $('menu-en').textContent = m.name.en;
     $('menu-ja').textContent = m.name.ja;
