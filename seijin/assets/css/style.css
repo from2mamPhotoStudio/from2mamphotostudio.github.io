@@ -596,3 +596,9 @@ button.cal__day.is-picked.cal__day--weekend .cal__day-num, button.cal__day--week
 
 .ig-link { display: inline-flex; align-items: center; gap: 0.45em; }
 .ig-icon { width: 1.15em; height: 1.15em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; }
+
+.access__sns { display: grid; gap: var(--space-3); justify-items: start; }
+.ig-link--account { display: inline-grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.45em; row-gap: 2px; align-items: center; max-width: 100%; padding-block: 6px; }
+.ig-link__handle { grid-column: 2; font-family: var(--font-label); font-size: var(--fs-label); letter-spacing: 0.06em; color: var(--color-ink-soft); overflow-wrap: anywhere; }
+.site-footer__ig-sub { font-size: var(--fs-small); }
+.site-footer__nav .site-footer__ig-sub[lang="en"] { font-size: var(--fs-label); }

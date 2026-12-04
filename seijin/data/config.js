@@ -1,6 +1,7 @@
 window.SEIJIN_CONFIG = {
   studioBaseUrl: "https://from2mamphotostudio.github.io/",
-  instagramUrl: "https://www.instagram.com/from2mamphotostudio/",
+  instagramUrl: "https://www.instagram.com/from2mam_seijinshiki/",
+  studioInstagramUrl: "https://www.instagram.com/from2mamphotostudio/",
   lineId: "@783lbfhx",
   planOrder: ["seijin-mens", "seijin"]
 };

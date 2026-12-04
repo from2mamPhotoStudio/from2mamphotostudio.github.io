@@ -69,20 +69,34 @@
   }
 
   safe(function instagram() {
-    var url = isHttp(CFG.instagramUrl) ? CFG.instagramUrl.trim() : '';
-    if (!url) return;
+    function handleOf(u) { var m = /instagram\.com\/([A-Za-z0-9_.]+)/i.exec(u); return m ? '@' + m[1] : ''; }
+    var list = [
+      { url: CFG.instagramUrl, ja: '成人式の Instagram', foot: '成人式', footLang: null },
+      { url: CFG.studioInstagramUrl, ja: 'PhotoStudio の Instagram', foot: 'PhotoStudio', footLang: 'en' }
+    ].filter(function (x) { return isHttp(x.url); });
+    if (!list.length) return;
     var slot = $('instagram-slot');
-    if (slot) {
-      var a = el('a', 'text-link ig-link', 'Instagram（外部サイト）'); a.href = url; a.rel = 'noopener'; a.insertBefore(igIcon(), a.firstChild);
-      slot.appendChild(a); slot.hidden = false;
-    }
     var li = $('footer-instagram');
-    if (li) {
-      var b = el('a', 'ig-link'); b.href = url; b.rel = 'noopener'; b.appendChild(igIcon());
-      var en = el('span', null, 'Instagram'); en.lang = 'en';
-      b.appendChild(en); b.appendChild(el('span', 'visually-hidden', '（外部サイト）'));
-      li.appendChild(b); li.hidden = false;
-    }
+    list.forEach(function (x) {
+      var url = x.url.trim(), handle = handleOf(url);
+      if (slot) {
+        var a = el('a', 'text-link ig-link ig-link--account'); a.href = url; a.rel = 'noopener';
+        a.appendChild(igIcon());
+        a.appendChild(el('span', 'ig-link__name', x.ja));
+        if (handle) { var h = el('span', 'ig-link__handle', handle); h.lang = 'en'; a.appendChild(h); }
+        a.appendChild(el('span', 'visually-hidden', '（外部サイト）'));
+        slot.appendChild(a); slot.hidden = false;
+      }
+      if (li) {
+        var item = li.cloneNode(false); item.removeAttribute('id');
+        var b = el('a', 'ig-link'); b.href = url; b.rel = 'noopener'; b.appendChild(igIcon());
+        var en = el('span', null, 'Instagram'); en.lang = 'en';
+        var sub = el('span', 'site-footer__ig-sub', x.foot); if (x.footLang) sub.lang = x.footLang;
+        b.appendChild(en); b.appendChild(sub); b.appendChild(el('span', 'visually-hidden', '（外部サイト）'));
+        item.appendChild(b); item.hidden = false;
+        li.parentNode.insertBefore(item, li);
+      }
+    });
   });
 
   function photoBox(image, o) {
