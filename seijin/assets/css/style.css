@@ -602,3 +602,6 @@ button.cal__day.is-picked.cal__day--weekend .cal__day-num, button.cal__day--week
 .ig-link__handle { grid-column: 2; font-family: var(--font-label); font-size: var(--fs-label); letter-spacing: 0.06em; color: var(--color-ink-soft); overflow-wrap: anywhere; }
 .site-footer__ig-sub { font-size: var(--fs-small); }
 .site-footer__nav .site-footer__ig-sub[lang="en"] { font-size: var(--fs-label); }
+
+html.jp-wrap body { word-break: keep-all; line-break: strict; }
+html.jp-wrap textarea, html.jp-wrap input { word-break: normal; }

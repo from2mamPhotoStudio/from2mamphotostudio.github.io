@@ -667,8 +667,8 @@ button.cal__day.is-picked { background: var(--color-ink); color: var(--color-ivo
   .reserve-cta { margin-left: 40px; }
 }
 @media (min-width: 1024px) and (max-width: 1279px) {
-  .global-nav__list { gap: 0 24px; }
-  .reserve-cta { margin-left: 24px; padding-inline: 16px; }
+  .global-nav__list { gap: 0 18px; }
+  .reserve-cta { margin-left: 16px; padding-inline: 14px; }
 }
 @media (max-width: 767px) {
   .has-reserve-cta { --cta-h: 56px; }
@@ -822,3 +822,6 @@ html.is-lightbox-open, html.is-lightbox-open body { overflow: hidden; }
 .faq__a .bullet-list { margin-top: var(--space-3); }
 @media (hover: hover) { .faq__q:hover .faq__q-text { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; } }
 .faq__q:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; }
+
+html.jp-wrap body { word-break: keep-all; line-break: strict; }
+html.jp-wrap textarea, html.jp-wrap input { word-break: normal; }

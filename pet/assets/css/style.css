@@ -605,3 +605,6 @@ button.cal__day.is-picked.cal__day--weekend .cal__day-num, button.cal__day--week
 
 .ig-link { display: inline-flex; align-items: center; gap: 0.45em; }
 .ig-icon { width: 1.15em; height: 1.15em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; }
+
+html.jp-wrap body { word-break: keep-all; line-break: strict; }
+html.jp-wrap textarea, html.jp-wrap input { word-break: normal; }
