@@ -1,6 +1,6 @@
 window.FROM2MAM_AVAILABILITY = {
  "ready": true,
- "updated": "2026-12-04 21:02",
+ "updated": "2026-12-05 17:27",
  "busy": [
   [
    "2026-12-05T08:50+09:00",
