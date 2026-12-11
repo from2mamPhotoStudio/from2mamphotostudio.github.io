@@ -2,7 +2,7 @@ window.FROM2MAM_DATA = {
 
   meta: {
     stage: 2,
-    updated: "2026-12-02",
+    updated: "2026-12-11",
     note: ""
   },
 
@@ -291,7 +291,7 @@ window.FROM2MAM_DATA = {
         { id: "seijin", name: "レディースプラン", price: 59800, priceStatus: "confirmed", duration: "約2時間〜2時間半",
           includes: ["六切り台紙 1冊", "データ 50カット", "ヘアセット", "着付け"], note: "お着物はお持ち込みください。" },
         { id: "seijin-mens", name: "メンズプラン", price: 29800, priceStatus: "confirmed", duration: "約1時間半〜2時間",
-          includes: ["六切り台紙 1冊", "データ 50カット", "着付け", "袴 1着"], note: "" }
+          includes: ["六切り台紙 1冊", "データ 50カット", "ヘアセット", "着付け", "袴 1着"], note: "" }
       ],
       href: "menu.html?id=seijin",
 
