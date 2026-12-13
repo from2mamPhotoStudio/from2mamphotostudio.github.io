@@ -825,3 +825,9 @@ html.is-lightbox-open, html.is-lightbox-open body { overflow: hidden; }
 
 html.jp-wrap body { word-break: keep-all; line-break: strict; }
 html.jp-wrap textarea, html.jp-wrap input { word-break: normal; }
+
+.reserve .child-fields__title + .choice-list { margin-top: 8px; }
+.kid-plans { display: grid; gap: 0; margin-top: var(--space-4); }
+.kid-plans .field[hidden] { display: none; }
+.addon { margin-top: var(--space-5); padding-top: var(--space-4); border-top: 1px solid var(--color-rule); }
+.addon__detail { margin-top: var(--space-4); }

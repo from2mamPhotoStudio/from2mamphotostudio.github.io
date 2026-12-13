@@ -487,7 +487,7 @@
         else if (!day) msg = '第' + r.n + '希望の日にちは「2026-10-20」のように入力してください。';
         else if (day < firstDay) msg = '第' + r.n + '希望は、今日以降の日にちを選んでください。';
         else if (day > lastDay) msg = '第' + r.n + '希望は、' + mdText(lastDay) + '（' + monthsAhead + 'か月先）までの日にちを選んでください。';
-        else if (dayState(day) !== 'open') msg = '第' + r.n + '希望の日は、ご予約をお受けできない日です。カレンダーの「○」の日からお選びください。';
+        else if (dayState(day) !== 'open' && dayState(day) !== 'few') msg = '第' + r.n + '希望の日は、ご予約をお受けできない日です。カレンダーの「○」「△」の日からお選びください。';
         else if (slotPast(day, r.time.value)) msg = '第' + r.n + '希望の時間は、もう過ぎています。ほかの時間か日にちをお選びください。';
         else if (slotBusy(day, r.time.value)) msg = '第' + r.n + '希望の時間は、すでに予定が入っています。ほかの時間をお選びください。';
         else if (seen[r.date.value + ' ' + r.time.value]) msg = '第' + r.n + '希望が、ほかの希望と同じ日時になっています。';

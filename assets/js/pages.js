@@ -278,6 +278,12 @@
       var wn = el('p', 'note', '土曜・日曜・祝日の撮影は、どのプランも ' + yen(ws.price) + ' が加わります。');
       $('plans-included').parentNode.insertBefore(wn, $('plans-included'));
     }
+    if (m.siblings && m.siblings.max > 1) {
+      var sn = el('p', 'note', 'ごきょうだいで同時に撮影すると、いちばん高いプランのお子さま以外は、プラン料金が半額になります'
+        + (m.siblings.twoSlotsFrom ? '（' + m.siblings.twoSlotsFrom + '人以上は撮影時間を2枠お取りします）' : '') + '。'
+        + (m.sameDayAddon ? '同じ日にほかの撮影もご一緒に申し込むと、そのプラン料金も半額です。' : ''));
+      $('plans-included').parentNode.insertBefore(sn, $('plans-included'));
+    }
   });
 
   if (page === 'reserve') safe(function reservePage() {
@@ -305,6 +311,106 @@
       label.appendChild(input); label.appendChild(body);
       plansBox.appendChild(label);
     });
+
+    var sib = (m.siblings && m.siblings.max > 1) ? m.siblings : null;
+    var sibRate = sib && typeof sib.discountRate === 'number' ? sib.discountRate : 0.5;
+    var addonCfg = m.sameDayAddon || null;
+    var addonRate = addonCfg && typeof addonCfg.discountRate === 'number' ? addonCfg.discountRate : 0.5;
+    var kidCountSel = null, kidPlanRows = [], firstKidTitle = null;
+    function planOption(sel, pl) { var o = el('option', null, pl.name + '　' + priceText(pl)); o.value = pl.id; sel.appendChild(o); }
+    function kidCount() { return kidCountSel ? +kidCountSel.value || 1 : 1; }
+    if (sib) {
+      var group = plansBox.parentNode;
+      var cf = el('div', 'field'); var cl = el('label', 'field__label', '撮影するお子さまの人数'); cl.htmlFor = 'rv-kids';
+      kidCountSel = el('select', 'field__input'); kidCountSel.id = 'rv-kids';
+      for (var k = 1; k <= sib.max; k++) { var ko = el('option', null, k + '人' + (k === 1 ? '' : '（ごきょうだいで同時に撮影）')); ko.value = String(k); kidCountSel.appendChild(ko); }
+      cf.appendChild(cl); cf.appendChild(kidCountSel);
+      cf.appendChild(el('p', 'note', 'ごきょうだいで同時に撮影すると、いちばん高いプランのお子さま以外は、プラン料金が半額になります。'
+        + (sib.twoSlotsFrom ? sib.twoSlotsFrom + '人以上のときは、撮影時間を2枠続けてお取りします。' : '')));
+      group.insertBefore(cf, plansBox);
+      firstKidTitle = el('p', 'child-fields__title', '1人目のお子さまのプラン'); firstKidTitle.hidden = true;
+      group.insertBefore(firstKidTitle, plansBox);
+      var kidsBox = el('div', 'kid-plans'); group.appendChild(kidsBox);
+      for (var kk = 2; kk <= sib.max; kk++) {
+        var rf = el('div', 'field'); rf.hidden = true;
+        var rl = el('label', 'field__label', kk + '人目のお子さまのプラン'); rl.htmlFor = 'rv-kid-plan-' + kk;
+        var rs = el('select', 'field__input'); rs.id = 'rv-kid-plan-' + kk;
+        m.plans.forEach(function (pl) { planOption(rs, pl); });
+        rs.value = state.plan.id;
+        rs.addEventListener('change', function () { render(); });
+        rf.appendChild(rl); rf.appendChild(rs); kidsBox.appendChild(rf);
+        kidPlanRows.push({ n: kk, box: rf, select: rs });
+      }
+    }
+    var addon = null;
+    if (addonCfg) {
+      var others = menus.filter(function (x) { return x.id !== m.id && (x.plans || []).length && !(F.externalUrlOf && F.externalUrlOf(x)); });
+      if (others.length) {
+        var g2 = plansBox.parentNode, ab = el('div', 'addon');
+        var alab = el('label', 'qty__check'); var acb = el('input'); acb.type = 'checkbox'; acb.id = 'rv-addon';
+        alab.appendChild(acb); alab.appendChild(el('span', null, '同じ日に、ほかの撮影も申し込む（そのプラン料金も半額）'));
+        ab.appendChild(alab);
+        var adet = el('div', 'addon__detail'); adet.hidden = true;
+        var mf = el('div', 'field'); var ml = el('label', 'field__label', 'ほかの撮影のメニュー'); ml.htmlFor = 'rv-addon-menu';
+        var msel = el('select', 'field__input'); msel.id = 'rv-addon-menu';
+        others.forEach(function (x) { var o = el('option', null, x.name.ja); o.value = x.id; msel.appendChild(o); });
+        mf.appendChild(ml); mf.appendChild(msel);
+        var pf = el('div', 'field'); var pl2 = el('label', 'field__label', 'ほかの撮影のプラン'); pl2.htmlFor = 'rv-addon-plan';
+        var psel = el('select', 'field__input'); psel.id = 'rv-addon-plan';
+        pf.appendChild(pl2); pf.appendChild(psel);
+        adet.appendChild(mf); adet.appendChild(pf);
+        adet.appendChild(el('p', 'note', 'ほかの撮影の内容（撮る方のお名前・生年月日など）は、下の「ご要望・ご質問」の欄にお書きください。撮影時間が長くなるときは、スタジオから時間をご相談します。'));
+        ab.appendChild(adet); g2.appendChild(ab);
+        addon = { cb: acb, detail: adet, menu: msel, plan: psel, others: others };
+        var fillPlans = function () {
+          var mm = findMenu(msel.value); psel.textContent = '';
+          (mm ? mm.plans : []).forEach(function (pl) { planOption(psel, pl); });
+        };
+        fillPlans();
+        acb.addEventListener('change', function () { adet.hidden = !acb.checked; render(); });
+        msel.addEventListener('change', function () { fillPlans(); render(); });
+        psel.addEventListener('change', function () { render(); });
+      }
+    }
+    function kidPlans() {
+      var ps = [state.plan];
+      kidPlanRows.forEach(function (r) { if (r.n <= kidCount()) ps.push(m.plans.filter(function (p) { return p.id === r.select.value; })[0] || state.plan); });
+      return ps;
+    }
+    function addonPick() {
+      if (!addon || !addon.cb.checked) return null;
+      var mm = findMenu(addon.menu.value), pl = mm && mm.plans.filter(function (p) { return p.id === addon.plan.value; })[0];
+      return pl ? { menu: mm, plan: pl } : null;
+    }
+    function needTwoSlots() { return !!(sib && sib.twoSlotsFrom && kidCount() >= sib.twoSlotsFrom); }
+    function half(price, rate) { return Math.round(price * rate); }
+    function planLines() {
+      var ps = kidPlans(), out = [];
+      if (ps.length === 1) out.push({ name: ps[0].name, item: ps[0], qty: 1, kind: 'plan' });
+      else {
+        var top = 0;
+        ps.forEach(function (p, i) { if ((p.price || 0) > (ps[top].price || 0)) top = i; });
+        ps.forEach(function (p, i) {
+          var full = i === top;
+          out.push({ name: (i + 1) + '人目　' + p.name + (full ? '' : '（ごきょうだい半額）'), item: p, qty: 1, kind: 'plan',
+            price: full || !priceOk(p) ? null : half(p.price, sibRate), kid: i });
+        });
+      }
+      var ad = addonPick();
+      if (ad) out.push({ name: ad.menu.name.ja + '　' + ad.plan.name + '（同じ日の撮影・半額）', item: ad.plan, qty: 1, kind: 'addon',
+        price: priceOk(ad.plan) ? half(ad.plan.price, addonRate) : null, menu: ad.menu });
+      return out;
+    }
+    function priceOf(l) { return typeof l.price === 'number' ? l.price : l.item.price * l.qty; }
+    function syncKids() {
+      var n = kidCount();
+      kidPlanRows.forEach(function (r) { r.box.hidden = r.n > n; r.select.disabled = r.n > n; });
+      if (firstKidTitle) firstKidTitle.hidden = n < 2;
+      if (typeof syncKidFields === 'function') syncKidFields();
+      if (typeof dateRows !== 'undefined') { dateRows.forEach(refreshSlots); drawCal(); }
+      render();
+    }
+    if (kidCountSel) kidCountSel.addEventListener('change', syncKids);
 
     function forMenu(list) { return (list || []).filter(function (o) { return o && o.id && (!o.appliesTo || o.appliesTo.indexOf(m.id) !== -1); }); }
     var options = forMenu(DATA.options), products = forMenu(DATA.products);
@@ -409,10 +515,19 @@
       var r = slotRange(d, sl);
       return !!r && iso(d) === iso(new Date()) && r[0] <= Date.now();
     }
+    function slotsNow() {
+      if (!needTwoSlots()) return slots;
+      var out = [], re = /^(\d{1,2}:\d{2})\s*[〜~\-－]\s*(\d{1,2}:\d{2})$/;
+      for (var i = 0; i + 1 < slots.length; i++) {
+        var a = re.exec(slots[i]), b = re.exec(slots[i + 1]);
+        if (a && b && a[2] === b[1]) out.push(a[1] + '〜' + b[2]);
+      }
+      return out.length ? out : slots;
+    }
     function refreshSlots(r) {
 
       var d = parseDate(r.date.value), keep = r.time.value, sel = r.time;
-      var open = slots.filter(function (sl) { return !d || !(slotBusy(d, sl) || slotPast(d, sl)); });
+      var open = slotsNow().filter(function (sl) { return !d || !(slotBusy(d, sl) || slotPast(d, sl)); });
       sel.textContent = '';
       var o0 = el('option', null, open.length ? '選んでください' : 'この日は空いている時間がありません'); o0.value = ''; sel.appendChild(o0);
       open.forEach(function (sl) { var o = el('option', null, sl); o.value = sl; sel.appendChild(o); });
@@ -475,7 +590,7 @@
       if (weeklyClosed.indexOf(d.getDay()) !== -1) return 'closed';
       if (gcal.loaded) {
         if (gcal.allDay[iso(d)]) return 'closed';
-        var timed = slots.filter(function (sl) { return slotRange(d, sl); });
+        var timed = slotsNow().filter(function (sl) { return slotRange(d, sl); });
         if (timed.length && timed.every(function (sl) { return slotBusy(d, sl); })) return 'full';
 
         var free = timed.filter(function (sl) { return !slotBusy(d, sl) && !slotPast(d, sl); }).length;
@@ -580,14 +695,14 @@
     }
 
     function lines() {
-      var out = [{ name: state.plan.name, item: state.plan, qty: 1 }];
+      var out = planLines();
       options.forEach(function (o) { if (state.qty['o:' + o.id]) out.push({ name: o.name, item: o, qty: state.qty['o:' + o.id], kind: 'option' }); });
       products.forEach(function (o) { if (state.qty['p:' + o.id]) out.push({ name: o.name, item: o, qty: state.qty['p:' + o.id], kind: 'product' }); });
       return out;
     }
     function total(ls) {
       var sum = 0;
-      for (var i = 0; i < ls.length; i++) { if (!priceOk(ls[i].item)) return null; sum += ls[i].item.price * ls[i].qty; }
+      for (var i = 0; i < ls.length; i++) { if (!priceOk(ls[i].item)) return null; sum += priceOf(ls[i]); }
       return sum;
     }
     var created = false;
@@ -611,7 +726,7 @@
       ls.forEach(function (l) {
         var row = el('div', 'summary__row');
         row.appendChild(el('dt', null, l.name + (l.qty > 1 ? ' × ' + l.qty : '')));
-        row.appendChild(el('dd', null, priceOk(l.item) ? yen(l.item.price * l.qty) : 'お問い合わせ'));
+        row.appendChild(el('dd', null, priceOk(l.item) ? yen(priceOf(l)) : 'お問い合わせ'));
         dl.appendChild(row);
       });
       var info = totalInfo(sum);
@@ -631,8 +746,10 @@
         tr.appendChild(el('span', 'summary__total-num summary__total-num--text', info.text));
       }
       box.appendChild(tr);
-      if (state.plan.duration) box.appendChild(el('p', 'note', '撮影時間：' + state.plan.duration));
+      if (needTwoSlots()) box.appendChild(el('p', 'note', '撮影時間：' + kidCount() + '人のため、2枠続けてお取りします'));
+      else if (state.plan.duration) box.appendChild(el('p', 'note', '撮影時間：' + state.plan.duration + (kidCount() > 1 ? '（ごきょうだい' + kidCount() + '人で1枠）' : '')));
       if (state.plan.note) box.appendChild(el('p', 'note', '※ ' + state.plan.note));
+      if (ls.some(function (l) { return l.kind === 'addon'; })) box.appendChild(el('p', 'note', '同じ日のほかの撮影は、撮影時間が長くなるときにスタジオから時間をご相談します。'));
       var inc = booking.included;
       if (inc && inc.length) box.appendChild(el('p', 'note', '含まれるもの：' + inc.join('、')));
       $('rv-total-bar').textContent = info.text;
@@ -661,6 +778,45 @@
     }
     pet.name.setAttribute('data-optional', ''); pet.unknown.setAttribute('data-optional', '');
     showGroup(child.box, isChild, [child.name, child.birth].concat(child.sex));
+
+    var extraKids = [];
+    if (isChild && sib) {
+      var noteEl = $('rv-child-note'); if (noteEl) noteEl.textContent = 'ごきょうだいで撮影するときは、「1 プラン」で人数を選ぶと、お子さまの欄が増えます。';
+      var after = child.box;
+      for (var ki = 2; ki <= sib.max; ki++) {
+        var kb = el('div', 'child-fields'); kb.hidden = true;
+        kb.appendChild(el('p', 'child-fields__title', ki + '人目のお子さまについて'));
+        var kx = { n: ki, box: kb };
+        var f1 = el('div', 'field'); var l1 = el('label', 'field__label'); l1.htmlFor = 'rv-child-name-' + ki;
+        l1.appendChild(document.createTextNode(ki + '人目のお子さまのお名前')); l1.appendChild(el('span', 'field__req', '（必須）'));
+        kx.name = el('input', 'field__input'); kx.name.type = 'text'; kx.name.id = 'rv-child-name-' + ki; kx.name.autocomplete = 'off';
+        kx.nameErr = el('p', 'field__error'); kx.nameErr.id = 'rv-child-name-err-' + ki; kx.nameErr.hidden = true; kx.name.setAttribute('aria-describedby', kx.nameErr.id);
+        f1.appendChild(l1); f1.appendChild(kx.name); f1.appendChild(kx.nameErr); kb.appendChild(f1);
+        var f2 = el('div', 'field'); var l2 = el('label', 'field__label'); l2.htmlFor = 'rv-child-birth-' + ki;
+        l2.appendChild(document.createTextNode(ki + '人目のお子さまの生年月日')); l2.appendChild(el('span', 'field__req', '（必須）'));
+        kx.birth = el('input', 'field__input'); kx.birth.type = 'date'; kx.birth.id = 'rv-child-birth-' + ki; kx.birth.max = iso(today);
+        kx.birthErr = el('p', 'field__error'); kx.birthErr.id = 'rv-child-birth-err-' + ki; kx.birthErr.hidden = true; kx.birth.setAttribute('aria-describedby', kx.birthErr.id);
+        f2.appendChild(l2); f2.appendChild(kx.birth); f2.appendChild(kx.birthErr); kb.appendChild(f2);
+        var f3 = el('fieldset', 'field field--radios'); var lg = el('legend', 'field__label'); lg.appendChild(document.createTextNode('性別')); lg.appendChild(el('span', 'field__req', '（必須）'));
+        f3.appendChild(lg); var rr = el('div', 'radio-row'); kx.sex = [];
+        child.sex.forEach(function (orig, j) {
+          var lab = el('label', 'qty__check'); var r = el('input'); r.type = 'radio'; r.name = 'child-sex-' + ki; r.id = 'rv-child-sex-' + ki + '-' + (j + 1); r.value = orig.value;
+          lab.appendChild(r); lab.appendChild(el('span', null, orig.value)); rr.appendChild(lab); kx.sex.push(r);
+        });
+        kx.sexErr = el('p', 'field__error'); kx.sexErr.id = 'rv-child-sex-err-' + ki; kx.sexErr.hidden = true; f3.setAttribute('aria-describedby', kx.sexErr.id);
+        f3.appendChild(rr); f3.appendChild(kx.sexErr); kb.appendChild(f3);
+        after.parentNode.insertBefore(kb, after.nextSibling); after = kb;
+        [kx.name, kx.birth].concat(kx.sex).forEach(function (f) { f.addEventListener('input', invalidate); f.addEventListener('change', invalidate); });
+        extraKids.push(kx);
+      }
+    }
+    function activeKids() { return extraKids.filter(function (k) { return k.n <= kidCount(); }); }
+    function syncKidFields() {
+      extraKids.forEach(function (k) { showGroup(k.box, k.n <= kidCount(), [k.name, k.birth].concat(k.sex)); });
+      var title = child.box.querySelector('.child-fields__title');
+      if (title) title.textContent = kidCount() > 1 ? '1人目のお子さまについて' : 'お子さまについて';
+    }
+    syncKidFields();
     showGroup(pet.box, isPet, [pet.kind, pet.color, pet.birth, pet.unknown, pet.name]);
     showGroup(occ.box, isLongevity, [occ.select]);
     child.birth.max = iso(today); pet.birth.max = iso(today);
@@ -702,6 +858,11 @@
         check(child.nameErr, child.name, child.name.value.trim() ? '' : 'お子さまのお名前を入力してください。');
         check(child.birthErr, child.birth, birthMsg(child.birth.value, 'お子さまの生年月日'));
         check(child.sexErr, child.sex, child.sex.some(function (r) { return r.checked; }) ? '' : 'お子さまの性別を選んでください。', child.sex[0]);
+        activeKids().forEach(function (k) {
+          check(k.nameErr, k.name, k.name.value.trim() ? '' : k.n + '人目のお子さまのお名前を入力してください。');
+          check(k.birthErr, k.birth, birthMsg(k.birth.value, k.n + '人目のお子さまの生年月日'));
+          check(k.sexErr, k.sex, k.sex.some(function (r) { return r.checked; }) ? '' : k.n + '人目のお子さまの性別を選んでください。', k.sex[0]);
+        });
       }
       if (isPet) {
         check(pet.kindErr, pet.kind, pet.kind.value.trim() ? '' : 'ペットの種類（犬種・猫種など）を入力してください。');
@@ -716,7 +877,7 @@
         else if (!day) msg = '第' + r.n + '希望の日にちは「2026-10-20」のように入力してください。';
         else if (day < firstDay) msg = '第' + r.n + '希望は、今日以降の日にちを選んでください。';
         else if (day > lastDay) msg = '第' + r.n + '希望は、' + mdText(lastDay) + '（' + monthsAhead + 'か月先）までの日にちを選んでください。';
-        else if (dayState(day) !== 'open') msg = '第' + r.n + '希望の日は、ご予約をお受けできない日です。カレンダーの「○」の日からお選びください。';
+        else if (dayState(day) !== 'open' && dayState(day) !== 'few') msg = '第' + r.n + '希望の日は、ご予約をお受けできない日です。カレンダーの「○」「△」の日からお選びください。';
         else if (slotPast(day, r.time.value)) msg = '第' + r.n + '希望の時間は、もう過ぎています。ほかの時間か日にちをお選びください。';
         else if (slotBusy(day, r.time.value)) msg = '第' + r.n + '希望の時間は、すでに予定が入っています。ほかの時間をお選びください。';
         else if (seen[r.date.value + ' ' + r.time.value]) msg = '第' + r.n + '希望が、ほかの希望と同じ日時になっています。';
@@ -729,13 +890,17 @@
     function plainDate(v) { var d = parseDate(v); return d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日'; }
     function message() {
       var ls = lines(), sum = total(ls), t = [];
-      function item(l) { return l.name + (l.qty > 1 ? ' × ' + l.qty : '') + (priceOk(l.item) ? '　' + yen(l.item.price * l.qty) : ''); }
+      function item(l) { return l.name + (l.qty > 1 ? ' × ' + l.qty : '') + (priceOk(l.item) ? '　' + yen(priceOf(l)) : ''); }
+      var pls = ls.filter(function (l) { return l.kind === 'plan'; }), adl = ls.filter(function (l) { return l.kind === 'addon'; })[0];
       t.push('【撮影のご予約申し込み】');
       t.push('');
       t.push('■ メニュー：' + m.name.ja);
-      t.push('■ プラン：' + item(ls[0]));
-      if (state.plan.duration) t.push('　撮影時間：' + state.plan.duration);
+      if (pls.length > 1) { t.push('■ プラン（ごきょうだい ' + pls.length + '人）'); pls.forEach(function (l) { t.push('　' + item(l)); }); }
+      else t.push('■ プラン：' + item(pls[0]));
+      if (needTwoSlots()) t.push('　撮影時間：' + pls.length + '人のため、2枠続けて希望');
+      else if (state.plan.duration) t.push('　撮影時間：' + state.plan.duration);
       if (state.plan.note) t.push('　※ ' + state.plan.note);
+      if (adl) t.push('■ 同じ日のほかの撮影：' + item(adl));
       t.push('');
       t.push('■ ご希望の撮影日時');
       dateRows.forEach(function (r) {
@@ -747,10 +912,20 @@
       if (isChild) {
         var sex = child.sex.filter(function (r) { return r.checked; })[0];
         t.push('');
-        t.push('■ お子さまについて');
+        var kids = activeKids();
+        t.push('■ お子さまについて' + (kids.length ? '（' + (kids.length + 1) + '人）' : ''));
+        if (kids.length) t.push('　［1人目］' + state.plan.name);
         t.push('　お名前：' + child.name.value.trim());
         t.push('　生年月日：' + plainDate(child.birth.value));
         t.push('　性別：' + (sex ? sex.value : ''));
+        var kp = kidPlans();
+        kids.forEach(function (k) {
+          var ks = k.sex.filter(function (r) { return r.checked; })[0];
+          t.push('　［' + k.n + '人目］' + (kp[k.n - 1] ? kp[k.n - 1].name : ''));
+          t.push('　お名前：' + k.name.value.trim());
+          t.push('　生年月日：' + plainDate(k.birth.value));
+          t.push('　性別：' + (ks ? ks.value : ''));
+        });
       }
       if (isPet) {
         t.push('');

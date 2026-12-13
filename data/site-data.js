@@ -221,6 +221,10 @@ window.FROM2MAM_DATA = {
       ],
 
       timeSlots: ["9:00〜11:00", "11:00〜13:00", "13:00〜15:00", "15:00〜17:00", "17:00〜19:00"],
+
+      siblings: { max: 4, discountRate: 0.5, twoSlotsFrom: 3 },
+
+      sameDayAddon: { discountRate: 0.5 },
       href: "menu.html?id=shichigosan",
       published: true
     },
