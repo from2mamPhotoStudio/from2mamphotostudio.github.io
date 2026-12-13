@@ -334,6 +334,7 @@
       for (var kk = 2; kk <= sib.max; kk++) {
         var rf = el('div', 'field'); rf.hidden = true;
         var rl = el('label', 'field__label', kk + '人目のお子さまのプラン'); rl.htmlFor = 'rv-kid-plan-' + kk;
+        rl.appendChild(el('span', 'half-tag', '2人目以降は半額'));
         var rs = el('select', 'field__input'); rs.id = 'rv-kid-plan-' + kk;
         m.plans.forEach(function (pl) { planOption(rs, pl); });
         rs.value = state.plan.id;

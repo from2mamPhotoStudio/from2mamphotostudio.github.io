@@ -829,5 +829,6 @@ html.jp-wrap textarea, html.jp-wrap input { word-break: normal; }
 .reserve .child-fields__title + .choice-list { margin-top: 8px; }
 .kid-plans { display: grid; gap: 0; margin-top: var(--space-4); }
 .kid-plans .field[hidden] { display: none; }
+.half-tag { display: inline-block; margin-left: .6em; padding: .15em .7em; font-size: .92em; font-weight: 600; color: #fff; background: var(--color-brown); border-radius: 999px; vertical-align: .1em; letter-spacing: .04em; }
 .addon { margin-top: var(--space-5); padding-top: var(--space-4); border-top: 1px solid var(--color-rule); }
 .addon__detail { margin-top: var(--space-4); }
