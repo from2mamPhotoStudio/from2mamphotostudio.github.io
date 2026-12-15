@@ -2,7 +2,7 @@ window.FROM2MAM_DATA = {
 
   meta: {
     stage: 2,
-    updated: "2026-12-11",
+    updated: "2026-12-15",
     note: ""
   },
 
@@ -507,7 +507,7 @@ window.FROM2MAM_DATA = {
 
     weekendSurcharge: { label: "土日祝の撮影", price: 5500 },
 
-    bookingWindow: { monthsAhead: 3 },
+    bookingWindow: { monthsAhead: 3, untilAtLeast: "2027-04-12" },
 
     availability: {
       ready: false,

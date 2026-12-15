@@ -164,6 +164,14 @@
       var end = new Date(y, mo + 1, 0).getDate();
       return new Date(y, mo, Math.min(today.getDate(), end));
     })();
+    var windowExtended = false;
+    (function () {
+      var u = booking.bookingWindow && booking.bookingWindow.untilAtLeast;
+      var mu = typeof u === 'string' && u.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!mu) return;
+      var ud = new Date(+mu[1], +mu[2] - 1, +mu[3]);
+      if (ud > lastDay) { lastDay = ud; windowExtended = true; }
+    })();
     function mdText(d) { return (d.getMonth() + 1) + '月' + d.getDate() + '日'; }
     var dateRows = [1, 2, 3].map(function (n) {
       var row = el('div', 'date-row');
@@ -304,7 +312,7 @@
       } else if (avail.ready !== true) {
         calBox.appendChild(el('p', 'cal__sample', '【確認用の見本】空き状況はまだ入力されていません。いまは、すべての日が「○」と表示されています。'));
       }
-      calBox.appendChild(el('p', 'note cal__range', '今日（' + mdText(firstDay) + '）から ' + mdText(lastDay) + ' まで（' + monthsAhead + 'か月先まで）の日をお選びいただけます。当日・前日のお申し込みもどうぞ。'));
+      calBox.appendChild(el('p', 'note cal__range', '今日（' + mdText(firstDay) + '）から ' + mdText(lastDay) + ' まで' + (windowExtended ? '' : '（' + monthsAhead + 'か月先まで）') + 'の日をお選びいただけます。当日・前日のお申し込みもどうぞ。'));
       var head = el('div', 'cal__head');
       var title = el('p', 'cal__month', calMonth.getFullYear() + '年' + (calMonth.getMonth() + 1) + '月'); title.id = 'rv-cal-title';
       var nav = el('div', 'cal__nav');
@@ -486,7 +494,7 @@
         if (!r.date.value || !r.time.value) msg = '第' + r.n + '希望の日にちと時間を選んでください。';
         else if (!day) msg = '第' + r.n + '希望の日にちは「2026-10-20」のように入力してください。';
         else if (day < firstDay) msg = '第' + r.n + '希望は、今日以降の日にちを選んでください。';
-        else if (day > lastDay) msg = '第' + r.n + '希望は、' + mdText(lastDay) + '（' + monthsAhead + 'か月先）までの日にちを選んでください。';
+        else if (day > lastDay) msg = '第' + r.n + '希望は、' + mdText(lastDay) + (windowExtended ? '' : '（' + monthsAhead + 'か月先）') + 'までの日にちを選んでください。';
         else if (dayState(day) !== 'open' && dayState(day) !== 'few') msg = '第' + r.n + '希望の日は、ご予約をお受けできない日です。カレンダーの「○」「△」の日からお選びください。';
         else if (slotPast(day, r.time.value)) msg = '第' + r.n + '希望の時間は、もう過ぎています。ほかの時間か日にちをお選びください。';
         else if (slotBusy(day, r.time.value)) msg = '第' + r.n + '希望の時間は、すでに予定が入っています。ほかの時間をお選びください。';
