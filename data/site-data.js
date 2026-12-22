@@ -543,7 +543,7 @@ window.FROM2MAM_DATA = {
 
     weekendSurcharge: { label: "土日祝の撮影", price: 5500 },
 
-    bookingWindow: { monthsAhead: 3, untilAtLeast: "2027-04-12" },
+    bookingWindow: { monthsAhead: 6, untilAtLeast: "2027-04-12" },
 
     availability: {
       ready: false,
