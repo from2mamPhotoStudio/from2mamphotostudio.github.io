@@ -3,7 +3,7 @@ window.SEIJIN_CONFIG = {
   instagramUrl: "https://www.instagram.com/from2mam_seijinshiki/",
   studioInstagramUrl: "https://www.instagram.com/from2mamphotostudio/",
   lineId: "@783lbfhx",
-  planOrder: ["seijin-mens", "seijin"]
+  planOrder: ["seijin-mens-light", "seijin-mens", "seijin-mens-premium", "seijin-light", "seijin", "seijin-premium"]
 };
 
 (function (c) {

@@ -283,6 +283,8 @@ img { display: block; max-width: 100%; }
 .plans { background: var(--color-ivory-300); }
 .plan-list { display: grid; gap: var(--grid-gap); margin-top: var(--space-7); }
 @media (min-width: 768px) { .plan-list { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); } }
+
+@media (min-width: 1024px) { .plan-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .plan-card { display: flex; flex-direction: column; background: var(--color-ivory-100); border-top: 1px solid var(--color-ink); padding: clamp(28px, 3.5vw, 48px); }
 .plan-card__no { display: flex; align-items: center; gap: 12px; font-family: var(--font-label); font-size: var(--fs-label); letter-spacing: 0.22em; text-transform: uppercase; color: var(--color-bordeaux); }
 .plan-card__no::after { content: ""; width: 32px; height: 1px; background: var(--color-bordeaux); }

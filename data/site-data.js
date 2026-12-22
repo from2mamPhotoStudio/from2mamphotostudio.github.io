@@ -296,10 +296,19 @@ window.FROM2MAM_DATA = {
         { src: "assets/images/gallery/seijin-6.jpg", alt: "丸い光の前に立つ、振袖の女性", position: "50% 50%", width: 1066, height: 1600 }
       ],
       plans: [
-        { id: "seijin", name: "レディースプラン", price: 59800, priceStatus: "confirmed", duration: "約2時間〜2時間半",
-          includes: ["六切り台紙 1冊", "データ 50カット", "ヘアセット", "着付け"], note: "お着物はお持ち込みください。" },
-        { id: "seijin-mens", name: "メンズプラン", price: 29800, priceStatus: "confirmed", duration: "約1時間半〜2時間",
-          includes: ["六切り台紙 1冊", "データ 50カット", "ヘアセット", "着付け", "袴 1着"], note: "" }
+
+        { id: "seijin-mens-light", name: "メンズ ライト", price: 19800, priceStatus: "confirmed", duration: "",
+          includes: ["データ 30カット", "ヘアセット", "着付け", "袴 1着"], note: "" },
+        { id: "seijin-mens", name: "メンズ スタンダード", price: 29800, priceStatus: "confirmed", duration: "約1時間半〜2時間",
+          includes: ["六切り写真台紙 1冊", "データ 50カット", "ヘアセット", "着付け", "袴 1着"], note: "" },
+        { id: "seijin-mens-premium", name: "メンズ プレミアム", price: 49800, priceStatus: "confirmed", duration: "",
+          includes: ["六切り写真台紙 1冊", "A4アルバム 1冊", "データ 100カット", "ヘアセット", "着付け", "袴 1着", "衣装 もう1着"], note: "" },
+        { id: "seijin-light", name: "レディース ライト", price: 39800, priceStatus: "confirmed", duration: "",
+          includes: ["データ 30カット", "ヘアセット", "着付け"], note: "お着物はお持ち込みください。" },
+        { id: "seijin", name: "レディース スタンダード", price: 59800, priceStatus: "confirmed", duration: "約2時間〜2時間半",
+          includes: ["六切り写真台紙 1冊", "データ 50カット", "ヘアセット", "着付け"], note: "お着物はお持ち込みください。" },
+        { id: "seijin-premium", name: "レディース プレミアム", price: 79800, priceStatus: "confirmed", duration: "",
+          includes: ["六切り写真台紙 1冊", "A4アルバム 1冊", "データ 100カット", "ヘアセット", "着付け", "衣装 もう1着"], note: "お着物はお持ち込みください。" }
       ],
       href: "menu.html?id=seijin",
 
