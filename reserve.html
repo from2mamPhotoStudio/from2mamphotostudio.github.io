@@ -17,9 +17,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400&amp;family=Shippori+Mincho:wght@400&amp;display=swap">
-<link rel="stylesheet" href="assets/css/style.css?v=20261215-1">
+<link rel="stylesheet" href="assets/css/style.css?v=20261222-1">
 <script>document.documentElement.className += ' js';</script>
-<script src="assets/js/jp-wrap.js?v=20261215-1" defer></script>
+<script src="assets/js/jp-wrap.js?v=20261222-1" defer></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-CRLKX3541S"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-CRLKX3541S');(function(){function ev(n,u){try{gtag("event",n,{link_url:u,transport_type:"beacon"});}catch(e){}}var wo=window.open;window.open=function(u){if(typeof u==="string"&&u.indexOf("line.me/R/oaMessage")>-1)ev("line_reserve",location.pathname);return wo.apply(window,arguments);};document.addEventListener("click",function(e){var a=e.target&&e.target.closest?e.target.closest("a[href]"):null;if(!a)return;var h=a.href;if(h.indexOf("line.me/")>-1)ev("line_click",h);else if(h.indexOf("instagram.com/")>-1)ev("instagram_click",h);else if(h.indexOf("tel:")===0)ev("tel_click","tel");},true);})();</script>
 <link rel="canonical" href="https://from2mamphotostudio.github.io/reserve.html">
@@ -183,7 +183,7 @@
         <div class="form-errors" id="rv-errors" role="alert" tabindex="-1" hidden></div>
         <p class="note stale-note" id="rv-stale" role="status" hidden>内容が変わりました。もう一度「申し込み内容を作る」を押してください。</p>
         <button class="btn btn--primary" type="submit">申し込み内容を作る</button>
-        <div class="total-bar" aria-hidden="true"><span>いまの合計</span><span class="total-bar__num" id="rv-total-bar"></span></div>
+        <div class="total-bar"><span class="total-bar__sum"><span>いまの合計</span><span class="total-bar__num" id="rv-total-bar"></span></span><button class="total-bar__btn" type="submit">申し込みへ</button></div>
         <p class="note">ここで入力した内容は、このページの中だけで使います。どこにも自動で送信されません。</p>
       </form>
 
@@ -193,6 +193,13 @@
         <p class="visually-hidden" id="rv-live" aria-live="polite"></p>
         <p class="note" data-bind="booking-notice"></p>
       </aside>
+    </div>
+  </section>
+
+  <section class="section faq" id="rv-faq" aria-labelledby="rv-faq-title">
+    <div class="container">
+      <h2 class="section-head__title" id="rv-faq-title"><span class="section-head__en" lang="en">Q&amp;A</span><span class="section-head__ja">ご予約の前によくある質問</span></h2>
+      <div class="faq__list" id="faq-list" data-faq-pick="4,6,7,8,9,10"></div>
     </div>
   </section>
 
@@ -245,8 +252,8 @@
   </div>
 </footer>
 
-<script src="data/site-data.js?v=20261215-1"></script>
-<script src="assets/js/main.js?v=20261215-1"></script>
-<script src="assets/js/pages.js?v=20261215-1"></script>
+<script src="data/site-data.js?v=20261222-1"></script>
+<script src="assets/js/main.js?v=20261222-1"></script>
+<script src="assets/js/pages.js?v=20261222-1"></script>
 </body>
 </html>

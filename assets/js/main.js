@@ -270,8 +270,10 @@
   safe(function faq() {
     var list = document.getElementById('faq-list');
     if (!list || list.children.length || !Array.isArray(DATA.faq)) return;
-    DATA.faq.forEach(function (f) {
+    var pick = (list.getAttribute('data-faq-pick') || '').split(',').filter(Boolean).map(Number);
+    DATA.faq.forEach(function (f, i) {
       if (!f || !f.q) return;
+      if (pick.length && pick.indexOf(i) < 0) return;
       var d = el('details', 'faq__item'), s = el('summary', 'faq__q');
       s.appendChild(el('span', 'faq__mark', 'Q')); s.appendChild(el('span', 'faq__q-text', f.q));
       var a = el('div', 'faq__a'), ans = f.auto ? faqAuto(f.auto) : { text: f.a || '', items: [] };

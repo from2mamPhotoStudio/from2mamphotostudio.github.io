@@ -130,7 +130,8 @@ window.FROM2MAM_DATA = {
       order: 4,
       name: { en: "Baby", ja: "ベビー" },
       lead: { ja: "いましかない小ささを、静かな光のなかで。" },
-      description: { ja: "あっという間に過ぎていく、赤ちゃんの時間。その表情やしぐさを、やわらかな空気ごと一枚に残します。" },
+      description: { ja: "あっという間に過ぎていく、赤ちゃんの時間。その表情やしぐさを、やわらかな空気ごと一枚に残します。和泉市の写真館で、おしゃれなベビーフォトを。" },
+      seoName: { ja: "ベビーフォト" },
       image: { src: "assets/images/menu/menu-baby.jpg", alt: "サスペンダー姿で、カップを持つ赤ちゃん", position: "62% 50%", status: "selected" },
       pageImage: { src: "assets/images/menu/menu-baby-page-2.jpg", alt: "ドライフラワーの前で、白い帽子をかぶって座る赤ちゃん", position: "50% 40%" },
       gallery: [
@@ -155,7 +156,8 @@ window.FROM2MAM_DATA = {
       order: 3,
       name: { en: "Newborn", ja: "ニューボーン" },
       lead: { ja: "生まれたばかりの、ほんのひとときを。" },
-      description: { ja: "生後まもない、いましかない姿。小さな手足やまどろむ表情を、静かな光のなかで残します。" },
+      description: { ja: "生後まもない、いましかない姿。小さな手足やまどろむ表情を、静かな光のなかで残します。大阪府和泉市のフォトスタジオで撮る、ニューボーンフォトです。" },
+      seoName: { ja: "ニューボーンフォト" },
       image: { src: "assets/images/menu/menu-newborn.jpg", alt: "青い花のそばで、木のバケツの中で眠る赤ちゃん", position: "50% 50%", status: "selected" },
       pageImage: { src: "assets/images/menu/menu-newborn-page.jpg", alt: "深い緑の背景で、バケツの中で眠る赤ちゃん", position: "50% 50%" },
       gallery: [
@@ -197,7 +199,8 @@ window.FROM2MAM_DATA = {
       order: 1,
       name: { en: "Shichi-Go-San", ja: "七五三" },
       lead: { ja: "晴れの日の凛とした表情を、絵画のように。" },
-      description: { ja: "少し背すじの伸びた、七五三の一日。成長のよろこびと誇らしさを、落ち着いた色合いで写します。" },
+      description: { ja: "少し背すじの伸びた、七五三の一日。成長のよろこびと誇らしさを、落ち着いた色合いで写します。和泉市のスタジオで、着物のお着付けから七五三の撮影まで。後日のお参り用の着物レンタルもあります。" },
+      seoName: { ja: "七五三の撮影・着物レンタル" },
       image: { src: "assets/images/menu/menu-shichigosan.jpg", alt: "赤い着物で、ピンクの花を顔の前に持つ七五三の女の子", position: "50% 40%", status: "selected" },
       pageImage: { src: "assets/images/menu/menu-shichigosan-page.jpg", alt: "赤い着物で、花を持って笑う女の子", position: "50% 35%" },
       gallery: [
@@ -233,7 +236,8 @@ window.FROM2MAM_DATA = {
       order: 6,
       name: { en: "Birthday", ja: "バースデー" },
       lead: { ja: "ひとつ大きくなった今日を、特別な一枚に。" },
-      description: { ja: "一年に一度のお誕生日。その年ならではの表情を、何年たっても見返したくなる写真に残します。" },
+      description: { ja: "一年に一度のお誕生日。その年ならではの表情を、何年たっても見返したくなる写真に残します。ハーフバースデーや1歳のお誕生日の撮影にも。" },
+      seoName: { ja: "バースデーフォト（ハーフバースデー・1歳）" },
       image: { src: "assets/images/menu/menu-birthday-3.jpg", alt: "「HAPPY BIRTHDAY」の布のそばで、かごの中で笑う赤ちゃん", position: "50% 40%", status: "selected" },
       pageImage: { src: "assets/images/menu/menu-birthday-page.jpg", alt: "白いドレスで笑う女の子", position: "50% 55%" },
       gallery: [
@@ -374,7 +378,8 @@ window.FROM2MAM_DATA = {
       order: 2,
       name: { en: "Maternity", ja: "マタニティ" },
       lead: { ja: "待ちわびる時間を、うつくしく。" },
-      description: { ja: "新しい家族を迎えるまでの、かけがえのない時間。その日のやさしい空気を、作品のような一枚にします。" },
+      description: { ja: "新しい家族を迎えるまでの、かけがえのない時間。その日のやさしい空気を、作品のような一枚にします。和泉市のスタジオで撮る、おしゃれなマタニティフォトです。" },
+      seoName: { ja: "マタニティフォト" },
       image: { src: "assets/images/menu/menu-maternity-2.jpg", alt: "白い背景で、エコー写真を顔の前に持って並ぶふたり", position: "50% 50%", status: "selected" },
       pageImage: { src: "assets/images/menu/menu-maternity-page.jpg", alt: "黒い服のふたりと、エコー写真", position: "50% 40%" },
       gallery: [
