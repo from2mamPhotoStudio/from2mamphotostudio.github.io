@@ -283,6 +283,23 @@
     });
   });
 
+  safe(function voices() {
+    var list = document.getElementById('voice-list');
+    if (!list || !Array.isArray(DATA.voices)) return;
+    var mode = list.getAttribute('data-voice'), id = (location.search.match(/[?&]id=([^&]+)/) || [])[1] || '';
+    var vs = DATA.voices.filter(function (v) { return v && v.text && (mode === 'top' ? v.top : (v.menus || []).indexOf(id) >= 0); });
+    if (!vs.length) return;
+    vs.forEach(function (v) {
+      var li = el('li', 'voice__item'), fig = el('figure', 'voice__fig');
+      var stars = el('p', 'voice__stars', '★★★★★'); stars.setAttribute('aria-label', '5つ星のうち5');
+      var bq = el('blockquote', 'voice__text'); bq.appendChild(el('p', null, v.text));
+      var cap = el('figcaption', 'voice__cat', v.cat + 'のお客様');
+      fig.appendChild(stars); fig.appendChild(bq); fig.appendChild(cap); li.appendChild(fig); list.appendChild(li);
+    });
+    var note = document.getElementById('voice-note'); if (note && DATA.voicesNote) note.textContent = DATA.voicesNote;
+    var sec = document.getElementById('voice'); if (sec) sec.hidden = false;
+  });
+
   safe(function footerContact() {
     var c = DATA.contact && DATA.contact.current;
     var ul = document.querySelector('.site-footer__nav ul');

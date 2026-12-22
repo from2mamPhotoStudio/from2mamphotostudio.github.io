@@ -837,3 +837,12 @@ html.jp-wrap textarea, html.jp-wrap input { word-break: normal; }
 .half-tag { display: inline-block; margin-left: .6em; padding: .15em .7em; font-size: .92em; font-weight: 600; color: #fff; background: var(--color-brown); border-radius: 999px; vertical-align: .1em; letter-spacing: .04em; }
 .addon { margin-top: var(--space-5); padding-top: var(--space-4); border-top: 1px solid var(--color-rule); }
 .addon__detail { margin-top: var(--space-4); }
+
+.voice__list { list-style: none; margin: var(--space-7) 0 0; padding: 0; display: grid; gap: var(--space-5); grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.voice__item { background: var(--color-ivory-100); border: 1px solid var(--color-rule); padding: var(--space-6); }
+.voice__fig { margin: 0; display: flex; flex-direction: column; height: 100%; }
+.voice__stars { margin: 0 0 var(--space-3); color: var(--color-gold); letter-spacing: .2em; font-size: 1.05rem; }
+.voice__text { margin: 0; flex: 1; font-family: var(--font-jp-serif); line-height: 2; }
+.voice__text p { margin: 0; }
+.voice__cat { margin-top: var(--space-4); padding-top: var(--space-3); border-top: 1px solid var(--color-rule); font-size: var(--fs-small); color: var(--color-brown); letter-spacing: .06em; }
+.voice__note { margin-top: var(--space-5); }
