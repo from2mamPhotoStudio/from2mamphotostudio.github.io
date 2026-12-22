@@ -230,6 +230,9 @@ img { display: block; max-width: 100%; }
 .cover__rule { display: block; width: 48px; height: 1px; margin-block: var(--space-2); background: var(--color-bordeaux); }
 .cover__lead { font-family: var(--font-jp-serif); font-size: var(--fs-small); letter-spacing: 0.12em; line-height: 1.8; color: var(--color-on-dark-soft); word-break: auto-phrase; text-wrap: balance; }
 
+.cover__family { margin: var(--space-2) 0 0; font-family: var(--font-jp-serif); font-size: 0.8125rem; letter-spacing: 0.08em; line-height: 1.8; color: var(--color-on-dark-soft); word-break: auto-phrase; text-wrap: balance; }
+@media (min-width: 768px) { .cover__family { font-size: var(--fs-small); } }
+.cover__family .nobr { display: inline-block; }
 .cover__scroll { display: none; }
 @media (min-width: 768px) {
   .cover { grid-template: minmax(0, 1fr) / minmax(0, 5fr) minmax(0, 7fr);
