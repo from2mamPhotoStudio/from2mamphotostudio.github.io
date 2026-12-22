@@ -413,6 +413,15 @@
     });
   });
 
+  safe(function seasonal() {
+    var today = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+    var ok = /^\d{4}-\d{2}-\d{2}$/;
+    document.querySelectorAll('[data-show-from][data-show-until]').forEach(function (n) {
+      var from = n.getAttribute('data-show-from'), until = n.getAttribute('data-show-until');
+      n.hidden = !(ok.test(from) && ok.test(until) && today >= from && today <= until);
+    });
+  });
+
   safe(function reveal() {
     var items = document.querySelectorAll('.reveal');
     if (reduceMotion.matches || !('IntersectionObserver' in window)) {
