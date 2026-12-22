@@ -608,3 +608,21 @@ button.cal__day.is-picked.cal__day--weekend .cal__day-num, button.cal__day--week
 
 html.jp-wrap body { word-break: keep-all; line-break: strict; }
 html.jp-wrap textarea, html.jp-wrap input { word-break: normal; }
+
+@media (max-width: 767px) {
+  .has-reserve-cta { --cta-h: 72px; }
+  .reserve-cta {
+    left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom));
+    min-height: 54px; padding: 8px 20px; gap: 12px;
+    background: var(--color-cocoa); color: #fff; border: 0; border-radius: 999px;
+    box-shadow: 0 6px 18px rgba(26, 24, 22, .28);
+    font-family: var(--font-jp-serif); font-weight: 500; font-size: .98rem; letter-spacing: .16em;
+  }
+  .reserve-cta__en {
+    display: inline; font-family: var(--font-display); font-style: italic; font-size: 1.2rem; letter-spacing: .04em;
+    text-transform: none; color: var(--color-camel-light); padding-right: 12px; border-right: 1px solid rgba(255,255,255,.45); line-height: 1.1;
+  }
+  .reserve-cta::after { content: ""; width: 9px; height: 9px; margin-left: 2px;
+    border-top: 1.5px solid currentColor; border-right: 1.5px solid currentColor; transform: rotate(45deg); }
+  .reserve-cta:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 3px; background: var(--color-cocoa); color: #fff; }
+}

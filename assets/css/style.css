@@ -846,3 +846,35 @@ html.jp-wrap textarea, html.jp-wrap input { word-break: normal; }
 .voice__text p { margin: 0; }
 .voice__cat { margin-top: var(--space-4); padding-top: var(--space-3); border-top: 1px solid var(--color-rule); font-size: var(--fs-small); color: var(--color-brown); letter-spacing: .06em; }
 .voice__note { margin-top: var(--space-5); }
+
+@media (max-width: 767px) {
+  .has-reserve-cta { --cta-h: 72px; }
+  .reserve-cta {
+    left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom));
+    min-height: 54px; padding: 8px 20px; gap: 10px;
+    background: var(--color-brown); color: #fff; border: 0; border-radius: 999px;
+    box-shadow: 0 6px 18px rgba(26, 24, 22, .28);
+    font-family: var(--font-jp-sans, "Hiragino Sans", sans-serif); font-weight: 600; font-size: 1.02rem; letter-spacing: .06em;
+  }
+  .reserve-cta__en { display: none; }
+  .reserve-cta::before {
+    content: ""; width: 22px; height: 22px; flex: none; background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  .reserve-cta::after { content: "›"; font-size: 1.6rem; line-height: 1; margin-left: 4px; transform: translateY(-1px); }
+  .reserve-cta:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 3px; background: var(--color-brown); color: #fff; }
+}
+
+@media (max-width: 767px) {
+  .reserve-cta {
+    font-family: var(--font-jp-serif); font-weight: 500; font-size: .98rem; letter-spacing: .16em; gap: 12px;
+  }
+  .reserve-cta::before { display: none; }
+  .reserve-cta__en {
+    display: inline; font-family: var(--font-display); font-style: italic; font-size: 1.2rem; letter-spacing: .04em;
+    text-transform: none; color: #E9DCC0; padding-right: 12px; border-right: 1px solid rgba(255,255,255,.45); line-height: 1.1;
+  }
+  .reserve-cta::after { content: ""; width: 9px; height: 9px; margin-left: 2px; font-size: 0;
+    border-top: 1.5px solid currentColor; border-right: 1.5px solid currentColor; transform: rotate(45deg); }
+}
