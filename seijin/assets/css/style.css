@@ -284,6 +284,23 @@ img { display: block; max-width: 100%; }
 }
 
 .plans { background: var(--color-ivory-300); }
+
+.plan-points { margin-top: var(--space-6); padding: var(--space-5) clamp(20px, 3vw, 32px); background: var(--color-ivory-100, #fff); border: 1px solid rgba(0,0,0,0.08); }
+.plan-points__price { margin: 0; font-family: var(--font-jp-serif); display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.4em; }
+.plan-points__who { font-size: var(--fs-small); letter-spacing: 0.08em; color: var(--color-ink-soft); }
+.plan-points__yen { font-size: 1.5rem; letter-spacing: 0.04em; }
+.plan-points__sep { color: var(--color-ink-soft); margin-inline: 0.2em; }
+.plan-points__tax { font-size: var(--fs-small); color: var(--color-ink-soft); }
+.plan-points__head { margin: var(--space-4) 0 var(--space-2); font-size: var(--fs-small); letter-spacing: 0.08em; color: var(--color-ink-soft); }
+.plan-points__list { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: 0; padding: 0; list-style: none; }
+.plan-points__list li { position: relative; padding-left: 1.3em; }
+.plan-points__list li::before { content: "✓"; position: absolute; left: 0; color: var(--color-accent, #8a5a3c); }
+.plan-points__note { margin: var(--space-3) 0 0; font-size: var(--fs-small); color: var(--color-ink-soft); }
+
+.plan-hint { margin-top: var(--space-7); text-align: center; font-family: var(--font-jp-serif); }
+.plan-hint__main { margin: 0; letter-spacing: 0.08em; line-height: 1.9; }
+.plan-hint__sub { margin: var(--space-2) 0 0; font-size: var(--fs-small); letter-spacing: 0.12em; color: var(--color-ink-soft); }
+.plan-hint .nobr { display: inline-block; }
 .plan-list { display: grid; gap: var(--grid-gap); margin-top: var(--space-7); }
 @media (min-width: 768px) { .plan-list { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); } }
 
