@@ -234,6 +234,12 @@
     if (m.lead && m.lead.ja) $('menu-lead').textContent = m.lead.ja; else $('menu-lead').hidden = true;
     if (m.description && m.description.ja) $('menu-desc').textContent = m.description.ja; else $('menu-desc').hidden = true;
 
+    if (m.extraLink && m.extraLink.href) {
+      var xl = el('p', 'menu-page__extra'); var xa = el('a', 'btn btn--primary', m.extraLink.label || '詳しく見る'); xa.href = m.extraLink.href;
+      xl.appendChild(xa); if (m.extraLink.note) xl.appendChild(el('span', 'menu-page__extra-note', m.extraLink.note));
+      $('menu-desc').insertAdjacentElement('afterend', xl);
+    }
+
     var pageImg = (m.pageImage && m.pageImage.src) ? m.pageImage : m.image;
     var photo = F.photoBox(pageImg, { nameEn: m.name.en, nameJa: m.name.ja, alt2: no % 2 === 0 });
     photo.style.setProperty('--ratio', '4 / 5'); photo.style.setProperty('--ratio-text', "'4:5'");

@@ -337,6 +337,7 @@ window.FROM2MAM_DATA = {
         { id: "graduation", name: "入園入学・卒園卒業フォト", price: 31900, priceStatus: "confirmed", duration: "約1時間半〜2時間",
           includes: ["六切り写真台紙 1冊", "データ 50カット", "撮影時の衣装（袴）", "卒業式当日の袴レンタル"], note: "" }
       ],
+
       href: "menu.html?id=graduation",
       published: true
     },

@@ -661,3 +661,11 @@ html.jp-wrap textarea, html.jp-wrap input { word-break: normal; }
     border-top: 1.5px solid currentColor; border-right: 1.5px solid currentColor; transform: rotate(45deg); }
   .reserve-cta:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 3px; background: #6A4228; color: #fff; }
 }
+
+.statement__photo { display: none; margin: 0; }
+@media (min-width: 1024px) {
+  .statement__grid { align-items: center; }
+  .statement__photo { display: block; grid-column: 1 / span 6; grid-row: 2; margin-top: clamp(56px, 9vw, 120px); }
+  .statement__photo img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 30%; }
+  .statement__body { grid-row: 2; align-self: center; }
+}
