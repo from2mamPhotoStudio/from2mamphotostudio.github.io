@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#F5F0E6">
+<title>シフト｜FROM2MAM</title>
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<main>
+  <header>
+    <h1>シフト</h1>
+    <p id="status" role="status"></p>
+  </header>
+
+  <p id="message" hidden></p>
+
+  <form id="login" hidden>
+    <label for="code">合言葉</label>
+    <input id="code" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+    <button type="submit">シフトを見る</button>
+    <p id="login-error" role="alert"></p>
+  </form>
+
+  <div id="app" hidden>
+    <label class="who">表示する人
+      <select id="who"></select>
+    </label>
+    <section id="next" hidden></section>
+    <nav aria-label="月の切り替え">
+      <button id="prev" type="button" aria-label="前の月">‹</button>
+      <h2 id="month"></h2>
+      <button id="following" type="button" aria-label="次の月">›</button>
+    </nav>
+    <div class="week" aria-hidden="true"><span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span></div>
+    <div id="grid"></div>
+    <section id="day" aria-live="polite"></section>
+  </div>
+</main>
+<div id="toast" role="status"></div>
+<script src="config.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>

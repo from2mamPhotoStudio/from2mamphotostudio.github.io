@@ -1,0 +1,161 @@
+/**
+ * シフト確認ページの読み取り窓口（Google Apps Script に貼り付けて使う）
+ * Notion「シフト」の確定分を読み、リンクの持ち主に見せてよい種類だけを返す。Notion への書き込みはしない。
+ * 手順は README.md。Notion の鍵・合言葉・スタッフの名前は、このファイルには書かない
+ * （スクリプト プロパティの NOTION_TOKEN・RULES・CODES に入る）。
+ */
+var DATA_SOURCE_ID = 'e7b6101f-7549-4427-a4e6-9ed3e1f805d7'; // シフト
+var PAGE_URL = 'https://from2mamphotostudio.github.io/shift/';
+var TZ = 'Asia/Tokyo';
+var CACHE_SECONDS = 20;
+var EVERYTHING = 'すべて';
+var NOTHING = 'なし';
+
+/** スタッフ1人ずつのリンクを表示する。最初と、スタッフや RULES を変えたときに実行（前からある人のリンクは変わらない） */
+function makeLinks() {
+  var props = PropertiesService.getScriptProperties();
+  if (!props.getProperty('NOTION_TOKEN')) {
+    throw new Error('先に「プロジェクトの設定」→「スクリプト プロパティ」へ NOTION_TOKEN を入れてください');
+  }
+  var rules = rules_(), all = readShifts_(new Date()).shifts;
+  var names = notion_('get', '').properties['スタッフ'].select.options.map(function (o) { return o.name; });
+  Object.keys(rules).forEach(function (n) {
+    if (n !== '*' && names.indexOf(n) < 0) throw new Error('RULES の「' + n + '」が Notion のスタッフにいません');
+  });
+  var old = JSON.parse(props.getProperty('CODES') || '{}'), codes = {}, lines = [], warnings = [];
+  names.forEach(function (n) {
+    var rule = ruleFor_(rules, n);
+    if (rule === NOTHING) return;
+    codes[n] = old[n] || Utilities.getUuid().replace(/-/g, '').slice(0, 16);
+    lines.push(n + '（' + [].concat(rule).join('・') + '）\n' + PAGE_URL + '#' + codes[n]);
+    var hidden = all.filter(function (x) { return x.n === n && !allowed_(rule, x); });
+    if (hidden.length) {
+      warnings.push(n + ': ' + hidden.map(function (x) { return x.d + ' ' + (x.k || '撮影区分なし'); }).join('、'));
+    }
+  });
+  props.setProperty('CODES', JSON.stringify(codes));
+  console.log('スタッフ用リンク（本人だけに送る）\n\n' + lines.join('\n\n'));
+  if (warnings.length) console.warn('注意：担当なのに、本人のページに出ないシフトがあります\n' + warnings.join('\n'));
+}
+
+/** RULES の例: {"山田":"すべて","川口":["フォトレコペット"],"*":["幼稚園着物撮影会"]}  「*」は書いていない人全員 */
+function rules_() {
+  var text = PropertiesService.getScriptProperties().getProperty('RULES');
+  if (!text) throw new Error('スクリプト プロパティに RULES を入れてください');
+  var rules = JSON.parse(text);
+  Object.keys(rules).forEach(function (n) {
+    if (!Array.isArray(rules[n]) && rules[n] !== EVERYTHING && rules[n] !== NOTHING) {
+      throw new Error('RULES の「' + n + '」は "すべて"・"なし"・["撮影区分", …] のどれかにしてください');
+    }
+  });
+  return rules;
+}
+
+function ruleFor_(rules, name) {
+  return rules.hasOwnProperty(name) ? rules[name] : rules['*'] || NOTHING;
+}
+
+function allowed_(rule, shift) {
+  return rule === EVERYTHING || (rule !== NOTHING && rule.indexOf(shift.k) >= 0);
+}
+
+function doPost(e) {
+  var codes = JSON.parse(PropertiesService.getScriptProperties().getProperty('CODES') || '{}');
+  var given = null;
+  try { given = JSON.parse(e.postData.contents).code; } catch (err) { /* 下で拒否する */ }
+  var name = given && Object.keys(codes).filter(function (n) { return codes[n] === given; })[0];
+  try {
+    var rule = name ? ruleFor_(rules_(), name) : NOTHING;
+    if (rule === NOTHING) {
+      Utilities.sleep(1000);
+      return json_('{"error":"passcode"}');
+    }
+    var cache = CacheService.getScriptCache();
+    var body = cache.get('shifts');
+    if (!body) {
+      body = JSON.stringify(readShifts_(new Date()));
+      try { cache.put('shifts', body, CACHE_SECONDS); } catch (err) { /* 大きすぎるときは毎回読む */ }
+    }
+    var all = JSON.parse(body);
+    return json_(JSON.stringify({
+      from: all.from, to: all.to, me: name,
+      shifts: all.shifts.filter(function (x) { return allowed_(rule, x); })
+        .map(function (x) { return { d: x.d, n: x.n, s: x.s, e: x.e, t: x.t }; })
+    }));
+  } catch (err) {
+    console.error(err);
+    return json_('{"error":"notion"}');
+  }
+}
+
+function json_(text) {
+  return ContentService.createTextOutput(text).setMimeType(ContentService.MimeType.JSON);
+}
+
+/** 先月から3か月先までの、社長が決めた確定シフトを読む（NG日と交通費は取り出さない） */
+function readShifts_(now) {
+  var ym = Utilities.formatDate(now, TZ, 'yyyy-MM').split('-');
+  var from = monthStart_(+ym[0], +ym[1] - 1);
+  var to = monthStart_(+ym[0], +ym[1] + 4);
+  var date = '日付';
+  var query = {
+    page_size: 100,
+    filter: { and: [
+      { property: date, date: { on_or_after: from } },
+      { property: date, date: { before: to } },
+      { property: '区分', select: { equals: '確定シフト' } },
+      { property: '社長確認', checkbox: { equals: true } }
+    ] }
+  };
+  var shifts = [], res;
+  do {
+    res = notion_('post', '/query', query);
+    res.results.forEach(function (row) {
+      var p = row.properties;
+      var note = text_(p['撮影種類']), s = text_(p['開始']), e = text_(p['終了']);
+      var start = time_(s), end = time_(e);
+      // 「午後から」など時刻として読めない書き方は、消さずにメモとして見せる
+      if ((s && !start) || (e && !end)) note += '（' + s + '〜' + e + '）';
+      shifts.push({ d: p[date].date.start.slice(0, 10), n: text_(p['スタッフ']), s: start, e: end, t: note, k: text_(p['撮影区分']) });
+    });
+    query.start_cursor = res.next_cursor;
+  } while (res.has_more);
+  shifts.sort(function (a, b) {
+    var x = a.d + (a.s || '00:00') + a.n + a.t, y = b.d + (b.s || '00:00') + b.n + b.t;
+    return x < y ? -1 : x > y ? 1 : 0;
+  });
+  return { from: from, to: to, shifts: shifts };
+}
+
+function notion_(method, path, body) {
+  var options = {
+    method: method, contentType: 'application/json', muteHttpExceptions: true,
+    headers: {
+      Authorization: 'Bearer ' + PropertiesService.getScriptProperties().getProperty('NOTION_TOKEN'),
+      'Notion-Version': '2025-09-03'
+    }
+  };
+  if (body) options.payload = JSON.stringify(body);
+  var r = UrlFetchApp.fetch('https://api.notion.com/v1/data_sources/' + DATA_SOURCE_ID + path, options);
+  if (r.getResponseCode() !== 200) {
+    throw new Error('Notion を読めません（' + r.getResponseCode() + '）: ' + r.getContentText().slice(0, 300));
+  }
+  return JSON.parse(r.getContentText());
+}
+
+function text_(prop) {
+  // 列の名前が変わったときは、空のシフトを見せずにエラーにする
+  if (!prop) throw new Error('Notion の列が見つかりません（列名が変わっていないか確認してください）');
+  if (prop.type === 'select') return prop.select ? prop.select.name : '';
+  return prop[prop.type].map(function (t) { return t.plain_text; }).join('').trim();
+}
+
+/** 「8:30」「８：３０」→「08:30」。時刻でなければ空 */
+function time_(s) {
+  var m = /^(\d{1,2}):(\d{2})$/.exec(s.normalize('NFKC'));
+  return m ? ('0' + m[1]).slice(-2) + ':' + m[2] : '';
+}
+
+function monthStart_(y, m) {
+  return new Date(Date.UTC(y, m - 1, 1)).toISOString().slice(0, 10);
+}
