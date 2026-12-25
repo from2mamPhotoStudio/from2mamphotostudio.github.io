@@ -27,8 +27,8 @@ function makeLinks() {
     var rule = ruleFor_(rules, n);
     if (rule === NOTHING) return;
     codes[n] = old[n] || Utilities.getUuid().replace(/-/g, '').slice(0, 16);
-    lines.push(n + '（' + [].concat(rule).join('・') + '）\n' + PAGE_URL + '#' + codes[n]);
-    var hidden = all.filter(function (x) { return x.n === n && !allowed_(rule, x); });
+    lines.push(n + '（' + label_(rule) + '）\n' + PAGE_URL + '#' + codes[n]);
+    var hidden = all.filter(function (x) { return x.n === n && !allowed_(rule, x, n); });
     if (hidden.length) {
       warnings.push(n + ': ' + hidden.map(function (x) { return x.d + ' ' + (x.k || '撮影区分なし'); }).join('、'));
     }
@@ -38,15 +38,20 @@ function makeLinks() {
   if (warnings.length) console.warn('注意：担当なのに、本人のページに出ないシフトがあります\n' + warnings.join('\n'));
 }
 
-/** RULES の例: {"山田":"すべて","川口":["フォトレコペット"],"*":["幼稚園着物撮影会"]}  「*」は書いていない人全員 */
+/** RULES の例: {"山田":"すべて","川口":["フォトレコペット"],"*":["幼稚園着物撮影会"]}  「*」は書いていない人全員
+ *  本人の分とほかの人の分を分けるとき: {"山田":{"本人":"すべて","ほか":["フォトレコペット"]}} */
 function rules_() {
   var text = PropertiesService.getScriptProperties().getProperty('RULES');
   if (!text) throw new Error('スクリプト プロパティに RULES を入れてください');
   var rules = JSON.parse(text);
   Object.keys(rules).forEach(function (n) {
-    if (!Array.isArray(rules[n]) && rules[n] !== EVERYTHING && rules[n] !== NOTHING) {
-      throw new Error('RULES の「' + n + '」は "すべて"・"なし"・["撮影区分", …] のどれかにしてください');
-    }
+    var r = rules[n];
+    var parts = (r && typeof r === 'object' && !Array.isArray(r)) ? [r['本人'], r['ほか']] : [r];
+    parts.forEach(function (x) {
+      if (!Array.isArray(x) && x !== EVERYTHING && x !== NOTHING) {
+        throw new Error('RULES の「' + n + '」は "すべて"・"なし"・["撮影区分", …]・{"本人":…,"ほか":…} のどれかにしてください');
+      }
+    });
   });
   return rules;
 }
@@ -55,8 +60,18 @@ function ruleFor_(rules, name) {
   return rules.hasOwnProperty(name) ? rules[name] : rules['*'] || NOTHING;
 }
 
-function allowed_(rule, shift) {
+function allowed_(rule, shift, me) {
+  if (rule && typeof rule === 'object' && !Array.isArray(rule)) {
+    rule = shift.n === me ? rule['本人'] : rule['ほか'];
+  }
   return rule === EVERYTHING || (rule !== NOTHING && rule.indexOf(shift.k) >= 0);
+}
+
+function label_(rule) {
+  if (rule && typeof rule === 'object' && !Array.isArray(rule)) {
+    return '本人：' + [].concat(rule['本人']).join('・') + '／ほか：' + [].concat(rule['ほか']).join('・');
+  }
+  return [].concat(rule).join('・');
 }
 
 function doPost(e) {
@@ -79,7 +94,7 @@ function doPost(e) {
     var all = JSON.parse(body);
     return json_(JSON.stringify({
       from: all.from, to: all.to, me: name,
-      shifts: all.shifts.filter(function (x) { return allowed_(rule, x); })
+      shifts: all.shifts.filter(function (x) { return allowed_(rule, x, name); })
         .map(function (x) { return { d: x.d, n: x.n, s: x.s, e: x.e, t: x.t }; })
     }));
   } catch (err) {
