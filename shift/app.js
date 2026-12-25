@@ -107,7 +107,8 @@
 
   function show(next) {
     data = next;
-    if (me === null) me = next.me;
+    // 共通リンク（me が空）のときは、前に押した名前を覚えておく
+    if (me === null) me = next.me || store.get('who') || ALL;
     $('login').hidden = true;
     $('app').hidden = false;
     render();
@@ -130,8 +131,35 @@
     $('who').value = me;
   }
 
+  function staffNames() {
+    return data.shifts.map(function (x) { return x.n; })
+      .filter(function (n, i, a) { return n && a.indexOf(n) === i; })
+      .sort(function (a, b) { return a.localeCompare(b, 'ja'); });
+  }
+
+  function choose(name) {
+    me = name;
+    if (!data.me) { if (name) store.set('who', name); else store.del('who'); }
+    render();
+  }
+
   function renderNext(now) {
     var box = $('next');
+    // 共通リンクで名前をまだ選んでいないときは、名前のボタンを出す
+    if (!me && !data.me) {
+      box.hidden = false;
+      box.className = 'pick';
+      var buttons = el('div', 'names');
+      staffNames().forEach(function (n) {
+        var b = el('button', '', n);
+        b.type = 'button';
+        b.addEventListener('click', function () { choose(n); });
+        buttons.append(b);
+      });
+      box.replaceChildren(el('p', '', '自分の名前を押すと、自分のシフトだけになります'), buttons);
+      return;
+    }
+    box.className = '';
     box.hidden = !me;
     if (!me) return;
     var t = clock();
@@ -200,7 +228,7 @@
 
   /* ---- 操作 ---- */
 
-  $('who').addEventListener('change', function () { me = this.value; render(); });
+  $('who').addEventListener('change', function () { choose(this.value); });
   $('grid').addEventListener('click', function (e) {
     var c = e.target.closest('.cell');
     if (!c) return;
@@ -240,7 +268,8 @@
       if (w === 5) shifts.push({ d: d, n: '佐藤', s: '08:00', e: '12:30', t: 'ひまわり保育園（見本）' });
       if (w === 6) shifts.push({ d: d, n: '田中', s: '09:00', e: '15:00', t: 'ひまわり保育園（見本）' });
     }
-    return { from: from, to: to, me: '田中', shifts: shifts };
+    // ?demo&shared で共通リンクの見え方
+    return { from: from, to: to, me: new URLSearchParams(location.search).has('shared') ? '' : '田中', shifts: shifts };
   }
 
   /* ---- 開始 ---- */

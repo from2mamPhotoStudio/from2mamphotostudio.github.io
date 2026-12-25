@@ -33,6 +33,12 @@ function makeLinks() {
       warnings.push(n + ': ' + hidden.map(function (x) { return x.d + ' ' + (x.k || '撮影区分なし'); }).join('、'));
     }
   });
+  // 共通リンク：RULES の「*」の人みんなで使う。名前を押すと自分の分だけになる
+  var shared = ruleFor_(rules, '*');
+  if (shared !== NOTHING) {
+    codes['*'] = old['*'] || Utilities.getUuid().replace(/-/g, '').slice(0, 16);
+    lines.push('共通リンク（「*」の人みんな：' + label_(shared) + '。名前を押して自分の分を見る）\n' + PAGE_URL + '#' + codes['*']);
+  }
   props.setProperty('CODES', JSON.stringify(codes));
   console.log('スタッフ用リンク（本人だけに送る）\n\n' + lines.join('\n\n'));
   if (warnings.length) console.warn('注意：担当なのに、本人のページに出ないシフトがあります\n' + warnings.join('\n'));
@@ -93,7 +99,7 @@ function doPost(e) {
     }
     var all = JSON.parse(body);
     return json_(JSON.stringify({
-      from: all.from, to: all.to, me: name,
+      from: all.from, to: all.to, me: name === '*' ? '' : name,
       shifts: all.shifts.filter(function (x) { return allowed_(rule, x, name); })
         .map(function (x) { return { d: x.d, n: x.n, s: x.s, e: x.e, t: x.t }; })
     }));
