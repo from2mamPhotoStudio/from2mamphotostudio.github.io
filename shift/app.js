@@ -32,7 +32,7 @@
   function weekday(d) { return new Date(d + 'T00:00:00Z').getUTCDay(); }
   function dateLabel(d) { return +d.slice(5, 7) + '月' + +d.slice(8) + '日（' + WEEK[weekday(d)] + '）'; }
   function endLabel(x) { return x.e && x.e <= x.s ? '翌' + x.e : x.e; }
-  function timeLabel(x) { return x.s ? x.s + '〜' + endLabel(x) : '時間未定'; }
+  function timeLabel(x) { return x.g ? 'NG' : x.s ? x.s + '〜' + endLabel(x) : '時間未定'; }
   function el(tag, className, text) {
     var n = document.createElement(tag);
     if (className) n.className = className;
@@ -164,24 +164,28 @@
     if (!me) return;
     var t = clock();
     var x = data.shifts.find(function (x) {
-      return x.n === me && (x.d > now || (x.d === now && (!x.s || x.e <= x.s || x.e > t)));
+      return x.n === me && !x.g && (x.d > now || (x.d === now && (!x.s || x.e <= x.s || x.e > t)));
     });
     box.replaceChildren(el('p', '', x && x.d === now ? '今日の出勤' : '次の出勤'),
       el('strong', '', x ? dateLabel(x.d) + ' ' + timeLabel(x) : 'まだ入っていません'));
     if (x && x.t) box.append(el('p', '', x.t));
+    if (x && x.m) box.append(el('p', 'memo', x.m));
   }
 
   function marks(list) {
     if (me) {
       return list.filter(function (x) { return x.n === me; }).map(function (x) {
+        if (x.g) return el('span', 'mark ng', 'NG');
         var m = el('span', 'mark work', x.s || '出勤');
         if (x.s) m.append(el('br'), endLabel(x));
         return m;
       });
     }
-    var working = list.filter(function (x) { return x.n; }).map(function (x) { return x.n; });
+    var working = list.filter(function (x) { return x.n && !x.g; }).map(function (x) { return x.n; });
     var count = new Set(working).size;
-    return count ? [el('span', 'mark work', count + '人')] : [];
+    var out = count ? [el('span', 'mark work', count + '人')] : [];
+    if (list.some(function (x) { return x.g; })) out.push(el('span', 'mark ng', 'NG'));
+    return out;
   }
 
   function renderGrid(now) {
@@ -216,9 +220,10 @@
     if (!list.length) { box.append(el('p', 'empty', 'シフトは入っていません')); return; }
     var ul = el('ul');
     list.forEach(function (x) {
-      var li = el('li', x.n && x.n === me ? 'me' : '');
+      var li = el('li', (x.n && x.n === me ? 'me' : '') + (x.g ? ' ng' : ''));
       var name = el('span', 'name', x.n || '担当未定');
-      if (x.t) name.append(el('small', '', x.t));
+      if (x.t && !x.g) name.append(el('small', '', x.t));
+      if (x.m) name.append(el('small', 'memo', x.m));
       li.append(name);
       li.append(el('span', 'time', timeLabel(x)));
       ul.append(li);
@@ -263,10 +268,11 @@
     for (var t = Date.parse(from); t < Date.parse(to); t += 86400000) {
       var d = new Date(t).toISOString().slice(0, 10), w = weekday(d);
       if (w === 2 || w === 4) {
-        ['田中', '佐藤', '鈴木'].forEach(function (n) { shifts.push({ d: d, n: n, s: '08:30', e: '14:30', t: 'さくら幼稚園（見本）' }); });
+        ['田中', '佐藤', '鈴木'].forEach(function (n) { shifts.push({ d: d, n: n, s: '08:30', e: '14:30', t: 'さくら幼稚園（見本）', m: 'さくら幼稚園\n8:00〜15:00(30人)\n①田中②佐藤③鈴木' }); });
       }
       if (w === 5) shifts.push({ d: d, n: '佐藤', s: '08:00', e: '12:30', t: 'ひまわり保育園（見本）' });
       if (w === 6) shifts.push({ d: d, n: '田中', s: '09:00', e: '15:00', t: 'ひまわり保育園（見本）' });
+      if (w === 3 && !new URLSearchParams(location.search).has('shared')) shifts.push({ d: d, n: '田中', s: '', e: '', t: 'NG', g: 1 });
     }
     // ?demo&shared で共通リンクの見え方
     return { from: from, to: to, me: new URLSearchParams(location.search).has('shared') ? '' : '田中', shifts: shifts };

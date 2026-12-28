@@ -1,6 +1,7 @@
 /**
  * シフト確認ページの読み取り窓口（Google Apps Script に貼り付けて使う）
- * Notion「シフト」の確定分を読み、リンクの持ち主に見せてよい種類だけを返す。Notion への書き込みはしない。
+ * Notion「シフト」の確定分とNG日を読み、リンクの持ち主に見せてよい種類だけを返す。Notion への書き込みはしない。
+ * NG日は、本人と「すべて」の人のリンクにだけ出す。メモ（「メモ」の欄）は、シフトと同じ見える範囲で出す。
  * 手順は README.md。Notion の鍵・合言葉・スタッフの名前は、このファイルには書かない
  * （スクリプト プロパティの NOTION_TOKEN・RULES・CODES に入る）。
  */
@@ -28,7 +29,7 @@ function makeLinks() {
     if (rule === NOTHING) return;
     codes[n] = old[n] || Utilities.getUuid().replace(/-/g, '').slice(0, 16);
     lines.push(n + '（' + label_(rule) + '）\n' + PAGE_URL + '#' + codes[n]);
-    var hidden = all.filter(function (x) { return x.n === n && !allowed_(rule, x, n); });
+    var hidden = all.filter(function (x) { return x.n === n && !x.g && !allowed_(rule, x, n); });
     if (hidden.length) {
       warnings.push(n + ': ' + hidden.map(function (x) { return x.d + ' ' + (x.k || '撮影区分なし'); }).join('、'));
     }
@@ -67,6 +68,8 @@ function ruleFor_(rules, name) {
 }
 
 function allowed_(rule, shift, me) {
+  // NG日は本人と「すべて」の人だけ（ほかの人のリンクと共通リンクには出さない）
+  if (shift.g) return shift.n === me || rule === EVERYTHING;
   if (rule && typeof rule === 'object' && !Array.isArray(rule)) {
     rule = shift.n === me ? rule['本人'] : rule['ほか'];
   }
@@ -101,7 +104,12 @@ function doPost(e) {
     return json_(JSON.stringify({
       from: all.from, to: all.to, me: name === '*' ? '' : name,
       shifts: all.shifts.filter(function (x) { return allowed_(rule, x, name); })
-        .map(function (x) { return { d: x.d, n: x.n, s: x.s, e: x.e, t: x.t }; })
+        .map(function (x) {
+          var o = { d: x.d, n: x.n, s: x.s, e: x.e, t: x.t };
+          if (x.m) o.m = x.m;
+          if (x.g) o.g = 1;
+          return o;
+        })
     }));
   } catch (err) {
     console.error(err);
@@ -113,7 +121,7 @@ function json_(text) {
   return ContentService.createTextOutput(text).setMimeType(ContentService.MimeType.JSON);
 }
 
-/** 先月から3か月先までの、社長が決めた確定シフトを読む（NG日と交通費は取り出さない） */
+/** 先月から3か月先までの、社長が決めた確定シフトとNG日を読む（交通費は取り出さない） */
 function readShifts_(now) {
   var ym = Utilities.formatDate(now, TZ, 'yyyy-MM').split('-');
   var from = monthStart_(+ym[0], +ym[1] - 1);
@@ -124,7 +132,10 @@ function readShifts_(now) {
     filter: { and: [
       { property: date, date: { on_or_after: from } },
       { property: date, date: { before: to } },
-      { property: '区分', select: { equals: '確定シフト' } },
+      { or: [
+        { property: '区分', select: { equals: '確定シフト' } },
+        { property: '区分', select: { equals: 'NG日' } }
+      ] },
       { property: '社長確認', checkbox: { equals: true } }
     ] }
   };
@@ -133,11 +144,14 @@ function readShifts_(now) {
     res = notion_('post', '/query', query);
     res.results.forEach(function (row) {
       var p = row.properties;
-      var note = text_(p['撮影種類']), s = text_(p['開始']), e = text_(p['終了']);
+      var ng = text_(p['区分']) === 'NG日';
+      var note = noMoney_(text_(p['撮影種類'])), s = text_(p['開始']), e = text_(p['終了']);
+      var memo = p['メモ'] ? noMoney_(text_(p['メモ'])) : '';
       var start = time_(s), end = time_(e);
       // 「午後から」など時刻として読めない書き方は、消さずにメモとして見せる
       if ((s && !start) || (e && !end)) note += '（' + s + '〜' + e + '）';
-      shifts.push({ d: p[date].date.start.slice(0, 10), n: text_(p['スタッフ']), s: start, e: end, t: note, k: text_(p['撮影区分']) });
+      if (ng) { note = 'NG'; memo = ''; start = end = ''; }
+      shifts.push({ d: p[date].date.start.slice(0, 10), n: text_(p['スタッフ']), s: start, e: end, t: note, m: memo, g: ng, k: text_(p['撮影区分']) });
     });
     query.start_cursor = res.next_cursor;
   } while (res.has_more);
@@ -169,6 +183,11 @@ function text_(prop) {
   if (!prop) throw new Error('Notion の列が見つかりません（列名が変わっていないか確認してください）');
   if (prop.type === 'select') return prop.select ? prop.select.name : '';
   return prop[prop.type].map(function (t) { return t.plain_text; }).join('').trim();
+}
+
+/** 念のため、料金（¥3,300・3300円など）を消す。お客様の名前はエリックが Notion に入れる前に外す */
+function noMoney_(s) {
+  return s.replace(/[¥￥]\s*[\d,，．.]+|[\d,，．.]+\s*円/g, '').replace(/[ \t　]{2,}/g, ' ').trim();
 }
 
 /** 「8:30」「８：３０」→「08:30」。時刻でなければ空 */
