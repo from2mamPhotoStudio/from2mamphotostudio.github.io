@@ -2,6 +2,7 @@
  * シフト確認ページの読み取り窓口（Google Apps Script に貼り付けて使う）
  * Notion「シフト」の確定分とNG日を読み、リンクの持ち主に見せてよい種類だけを返す。Notion への書き込みはしない。
  * NG日は、本人と「すべて」の人のリンクにだけ出す。メモ（「メモ」の欄）は、シフトと同じ見える範囲で出す。
+ * 「ほか」が "同じ撮影" の人は、ほかの人の分は、本人が入る日の同じ撮影（同じ日・同じ撮影区分・同じ撮影種類）だけを出す。
  * 手順は README.md。Notion の鍵・合言葉・スタッフの名前は、このファイルには書かない
  * （スクリプト プロパティの NOTION_TOKEN・RULES・CODES に入る）。
  */
@@ -11,6 +12,7 @@ var TZ = 'Asia/Tokyo';
 var CACHE_SECONDS = 20;
 var EVERYTHING = 'すべて';
 var NOTHING = 'なし';
+var SAME = '同じ撮影';
 
 /** スタッフ1人ずつのリンクを表示する。最初と、スタッフや RULES を変えたときに実行（前からある人のリンクは変わらない） */
 function makeLinks() {
@@ -46,7 +48,8 @@ function makeLinks() {
 }
 
 /** RULES の例: {"山田":"すべて","川口":["フォトレコペット"],"*":["幼稚園着物撮影会"]}  「*」は書いていない人全員
- *  本人の分とほかの人の分を分けるとき: {"山田":{"本人":"すべて","ほか":["フォトレコペット"]}} */
+ *  本人の分とほかの人の分を分けるとき: {"山田":{"本人":"すべて","ほか":["フォトレコペット"]}}
+ *  本人が入る撮影の、ほかの担当だけを見せるとき: {"川口":{"本人":["フォトレコペット"],"ほか":"同じ撮影"}} */
 function rules_() {
   var text = PropertiesService.getScriptProperties().getProperty('RULES');
   if (!text) throw new Error('スクリプト プロパティに RULES を入れてください');
@@ -54,9 +57,9 @@ function rules_() {
   Object.keys(rules).forEach(function (n) {
     var r = rules[n];
     var parts = (r && typeof r === 'object' && !Array.isArray(r)) ? [r['本人'], r['ほか']] : [r];
-    parts.forEach(function (x) {
-      if (!Array.isArray(x) && x !== EVERYTHING && x !== NOTHING) {
-        throw new Error('RULES の「' + n + '」は "すべて"・"なし"・["撮影区分", …]・{"本人":…,"ほか":…} のどれかにしてください');
+    parts.forEach(function (x, i) {
+      if (!Array.isArray(x) && x !== EVERYTHING && x !== NOTHING && !(x === SAME && i === 1)) {
+        throw new Error('RULES の「' + n + '」は "すべて"・"なし"・["撮影区分", …]・{"本人":…,"ほか":…} のどれかにしてください（「ほか」だけ "同じ撮影" も使えます）');
       }
     });
   });
@@ -67,13 +70,26 @@ function ruleFor_(rules, name) {
   return rules.hasOwnProperty(name) ? rules[name] : rules['*'] || NOTHING;
 }
 
-function allowed_(rule, shift, me) {
+function allowed_(rule, shift, me, mine) {
   // NG日は本人と「すべて」の人だけ（ほかの人のリンクと共通リンクには出さない）
   if (shift.g) return shift.n === me || rule === EVERYTHING;
   if (rule && typeof rule === 'object' && !Array.isArray(rule)) {
     rule = shift.n === me ? rule['本人'] : rule['ほか'];
+    if (rule === SAME) return !!(mine && mine[same_(shift)]);
   }
   return rule === EVERYTHING || (rule !== NOTHING && rule.indexOf(shift.k) >= 0);
+}
+
+/** 同じ撮影の目印：日付・撮影区分・撮影種類（後ろの「（午前）」などは外す） */
+function same_(shift) {
+  return shift.d + '|' + shift.k + '|' + shift.t.replace(/[（(][^（()）]*[)）]\s*$/, '').trim();
+}
+
+/** 本人が入る撮影の目印の一覧（「ほか」が "同じ撮影" のときに使う） */
+function mine_(rule, shifts, me) {
+  var mine = {};
+  shifts.forEach(function (x) { if (x.n === me && !x.g && allowed_(rule, x, me)) mine[same_(x)] = true; });
+  return mine;
 }
 
 function label_(rule) {
@@ -101,9 +117,10 @@ function doPost(e) {
       try { cache.put('shifts', body, CACHE_SECONDS); } catch (err) { /* 大きすぎるときは毎回読む */ }
     }
     var all = JSON.parse(body);
+    var mine = mine_(rule, all.shifts, name);
     return json_(JSON.stringify({
       from: all.from, to: all.to, me: name === '*' ? '' : name,
-      shifts: all.shifts.filter(function (x) { return allowed_(rule, x, name); })
+      shifts: all.shifts.filter(function (x) { return allowed_(rule, x, name, mine); })
         .map(function (x) {
           var o = { d: x.d, n: x.n, s: x.s, e: x.e, t: x.t };
           if (x.m) o.m = x.m;
