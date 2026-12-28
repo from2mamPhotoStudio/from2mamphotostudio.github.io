@@ -49,7 +49,8 @@ function makeLinks() {
 
 /** RULES の例: {"山田":"すべて","川口":["フォトレコペット"],"*":["幼稚園着物撮影会"]}  「*」は書いていない人全員
  *  本人の分とほかの人の分を分けるとき: {"山田":{"本人":"すべて","ほか":["フォトレコペット"]}}
- *  本人が入る撮影の、ほかの担当だけを見せるとき: {"川口":{"本人":["フォトレコペット"],"ほか":"同じ撮影"}} */
+ *  本人が入る撮影の、ほかの担当だけを見せるとき: {"川口":{"本人":["フォトレコペット"],"ほか":"同じ撮影"}}
+ *  ページの「表示する人」の選ぶ欄は、"すべて" の人と共通リンクだけに出す（スタッフ1人ずつのリンクには出さない） */
 function rules_() {
   var text = PropertiesService.getScriptProperties().getProperty('RULES');
   if (!text) throw new Error('スクリプト プロパティに RULES を入れてください');
@@ -118,7 +119,7 @@ function doPost(e) {
     }
     var all = JSON.parse(body);
     var mine = mine_(rule, all.shifts, name);
-    return json_(JSON.stringify({
+    var out = {
       from: all.from, to: all.to, me: name === '*' ? '' : name,
       shifts: all.shifts.filter(function (x) { return allowed_(rule, x, name, mine); })
         .map(function (x) {
@@ -127,7 +128,10 @@ function doPost(e) {
           if (x.g) o.g = 1;
           return o;
         })
-    }));
+    };
+    // スタッフ1人ずつのリンクは、ページの「表示する人」の選ぶ欄を出さない（"すべて" の人と共通リンクは出す）
+    if (name !== '*' && rule !== EVERYTHING) out.pick = false;
+    return json_(JSON.stringify(out));
   } catch (err) {
     console.error(err);
     return json_('{"error":"notion"}');

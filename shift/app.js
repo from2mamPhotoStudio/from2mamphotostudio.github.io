@@ -109,6 +109,8 @@
     data = next;
     // 共通リンク（me が空）のときは、前に押した名前を覚えておく
     if (me === null) me = next.me || store.get('who') || ALL;
+    // 選ぶ欄を出さない決まりの人（Apps Script が pick: false を返す）は、いつも本人の表示にする
+    if (next.pick === false) me = next.me;
     $('login').hidden = true;
     $('app').hidden = false;
     render();
@@ -123,6 +125,7 @@
   }
 
   function renderWho() {
+    $('who').parentNode.style.display = data.pick === false ? 'none' : '';
     var names = data.shifts.map(function (x) { return x.n; }).filter(function (n, i, a) { return n && a.indexOf(n) === i; });
     if (me && names.indexOf(me) < 0) names.push(me);
     names.sort(function (a, b) { return a.localeCompare(b, 'ja'); });
