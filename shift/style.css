@@ -83,3 +83,5 @@ nav button:disabled { opacity: .25; }
 #next p.memo { opacity: .85; margin-top: 4px; }
 /* 終わったペット撮影会の売上と当日件数（シフトの下に小さく） */
 #day p.sales { font-size: 12px; color: var(--soft); margin-top: 6px; }
+/* 1人ずつのリンクの、本人の名前（「表示する人」の欄の代わり） */
+#owner { font-size: 18px; font-weight: 700; color: var(--ink); margin: 0 0 4px; }
