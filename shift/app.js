@@ -232,15 +232,19 @@
       ul.append(li);
     });
     box.append(ul);
-    // 終わったペット撮影会の売上と当日件数（見てよい人のリンクにだけ届く）。同じ撮影は1回だけ出す
-    var seen = {};
+    // 終わったペット撮影会の売上と当日件数（見てよい人のリンクにだけ届く）。同じ撮影（同じ数）は1回だけ、いちばん短い撮影名で出す
+    var groups = {}, order = [];
     list.forEach(function (x) {
-      if (x.g || (x.y === undefined && x.c === undefined) || seen[x.t]) return;
-      seen[x.t] = true;
-      var parts = [];
-      if (typeof x.y === 'number') parts.push('売上¥' + x.y.toLocaleString('ja-JP'));
-      if (typeof x.c === 'number') parts.push('当日' + x.c + '件');
-      if (parts.length) box.append(el('p', 'sales', (x.t ? x.t + '：' : '') + parts.join('・')));
+      if (x.g || (typeof x.y !== 'number' && typeof x.c !== 'number')) return;
+      var key = x.y + '|' + x.c, t = x.t || '';
+      if (!groups[key]) { groups[key] = { x: x, t: t }; order.push(key); }
+      else if (t.length < groups[key].t.length) groups[key].t = t;
+    });
+    order.forEach(function (key) {
+      var g = groups[key], parts = [];
+      if (typeof g.x.y === 'number') parts.push('売上¥' + g.x.y.toLocaleString('ja-JP'));
+      if (typeof g.x.c === 'number') parts.push('当日' + g.x.c + '件');
+      box.append(el('p', 'sales', (g.t ? g.t + '：' : '') + parts.join('・')));
     });
   }
 
