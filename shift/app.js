@@ -126,10 +126,8 @@
 
   function renderWho() {
     $('who').parentNode.style.display = data.pick === false ? 'none' : '';
-    // 1人ずつのリンクは、選ぶ欄の代わりに本人の名前を出す（名前は窓口が返す。ページには書かない）
-    var owner = data.pick === false && data.me ? data.me + 'さんのシフト' : '';
-    $('owner').textContent = owner;
-    $('owner').hidden = !owner;
+    // 1人ずつのリンクは、選ぶ欄の代わりに見出しを「シフト（本人の名前）」にする（名前は窓口が返す。ページには書かない）
+    document.querySelector('header h1').textContent = data.pick === false && data.me ? 'シフト（' + data.me + '）' : 'シフト';
     var names = data.shifts.map(function (x) { return x.n; }).filter(function (n, i, a) { return n && a.indexOf(n) === i; });
     if (me && names.indexOf(me) < 0) names.push(me);
     names.sort(function (a, b) { return a.localeCompare(b, 'ja'); });
