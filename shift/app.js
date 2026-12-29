@@ -232,6 +232,16 @@
       ul.append(li);
     });
     box.append(ul);
+    // 終わったペット撮影会の売上と当日件数（見てよい人のリンクにだけ届く）。同じ撮影は1回だけ出す
+    var seen = {};
+    list.forEach(function (x) {
+      if (x.g || (x.y === undefined && x.c === undefined) || seen[x.t]) return;
+      seen[x.t] = true;
+      var parts = [];
+      if (typeof x.y === 'number') parts.push('売上¥' + x.y.toLocaleString('ja-JP'));
+      if (typeof x.c === 'number') parts.push('当日' + x.c + '件');
+      if (parts.length) box.append(el('p', 'sales', (x.t ? x.t + '：' : '') + parts.join('・')));
+    });
   }
 
   /* ---- 操作 ---- */

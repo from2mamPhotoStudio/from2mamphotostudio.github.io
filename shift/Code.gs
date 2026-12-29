@@ -4,6 +4,7 @@
  * NG日は、本人と「すべて」の人のリンクにだけ出す。メモ（「メモ」の欄）は、シフトと同じ見える範囲で出す。
  * 「ほか」が "同じ撮影" の人は、ほかの人の分は、本人が入る日の同じ撮影（同じ日・同じ撮影区分・同じ撮影種類）だけを出す。
  * 見せる期間は先月〜3か月先の月末。{"本人":…,"ほか":…,"まで":"2027-12"} のように「まで」（年-月）を書いた人だけ、その月の終わりまで見せる。
+ * 終わったペット撮影会（撮影区分「フォトレコペット」）の「ペット売上」「ペット当日件数」は、スクリプト プロパティ SALES に名前がある人のリンクにだけ出す。
  * 手順は README.md。Notion の鍵・合言葉・スタッフの名前は、このファイルには書かない
  * （スクリプト プロパティの NOTION_TOKEN・RULES・CODES に入る）。
  */
@@ -14,6 +15,7 @@ var CACHE_SECONDS = 20;
 var EVERYTHING = 'すべて';
 var NOTHING = 'なし';
 var SAME = '同じ撮影';
+var PET = 'フォトレコペット';
 
 /** スタッフ1人ずつのリンクを表示する。最初と、スタッフや RULES を変えたときに実行（前からある人のリンクは変わらない） */
 function makeLinks() {
@@ -134,6 +136,7 @@ function doPost(e) {
     var to = defaultTo_(new Date()), until = until_(rule);
     if (until > to) to = until;
     var mine = mine_(rule, all.shifts, name);
+    var sales = name !== '*' && JSON.parse(PropertiesService.getScriptProperties().getProperty('SALES') || '[]').indexOf(name) >= 0;
     var out = {
       from: all.from, to: to, me: name === '*' ? '' : name,
       shifts: all.shifts.filter(function (x) { return x.d < to && allowed_(rule, x, name, mine); })
@@ -141,6 +144,10 @@ function doPost(e) {
           var o = { d: x.d, n: x.n, s: x.s, e: x.e, t: x.t };
           if (x.m) o.m = x.m;
           if (x.g) o.g = 1;
+          if (sales && x.k === PET && !x.g) {
+            if (x.y !== null && x.y !== undefined) o.y = x.y;
+            if (x.c !== null && x.c !== undefined) o.c = x.c;
+          }
           return o;
         })
     };
@@ -194,7 +201,11 @@ function readShifts_(now, until) {
       // 「午後から」など時刻として読めない書き方は、消さずにメモとして見せる
       if ((s && !start) || (e && !end)) note += '（' + s + '〜' + e + '）';
       if (ng) { note = 'NG'; memo = ''; start = end = ''; }
-      shifts.push({ d: p[date].date.start.slice(0, 10), n: text_(p['スタッフ']), s: start, e: end, t: note, m: memo, g: ng, k: text_(p['撮影区分']) });
+      var kind = text_(p['撮影区分']);
+      var item = { d: p[date].date.start.slice(0, 10), n: text_(p['スタッフ']), s: start, e: end, t: note, m: memo, g: ng, k: kind };
+      // ペット撮影会の売上と当日件数（数の欄だけ。見せるかは doPost で決める）
+      if (kind === PET && !ng) { item.y = num_(p['ペット売上']); item.c = num_(p['ペット当日件数']); }
+      shifts.push(item);
     });
     query.start_cursor = res.next_cursor;
   } while (res.has_more);
@@ -237,6 +248,11 @@ function noMoney_(s) {
 function time_(s) {
   var m = /^(\d{1,2}):(\d{2})$/.exec(s.normalize('NFKC'));
   return m ? ('0' + m[1]).slice(-2) + ':' + m[2] : '';
+}
+
+/** Notion の数の欄。空や数でないときは null */
+function num_(prop) {
+  return prop && prop.type === 'number' && typeof prop.number === 'number' && isFinite(prop.number) ? prop.number : null;
 }
 
 function monthStart_(y, m) {
