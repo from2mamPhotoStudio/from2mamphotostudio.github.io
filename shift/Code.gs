@@ -3,6 +3,7 @@
  * Notion「シフト」の確定分とNG日を読み、リンクの持ち主に見せてよい種類だけを返す。Notion への書き込みはしない。
  * NG日は、本人と「すべて」の人のリンクにだけ出す。メモ（「メモ」の欄）は、シフトと同じ見える範囲で出す。
  * 「ほか」が "同じ撮影" の人は、ほかの人の分は、本人が入る日の同じ撮影（同じ日・同じ撮影区分・同じ撮影種類）だけを出す。
+ * 見せる期間は先月〜3か月先の月末。{"本人":…,"ほか":…,"まで":"2027-12"} のように「まで」（年-月）を書いた人だけ、その月の終わりまで見せる。
  * 手順は README.md。Notion の鍵・合言葉・スタッフの名前は、このファイルには書かない
  * （スクリプト プロパティの NOTION_TOKEN・RULES・CODES に入る）。
  */
@@ -63,6 +64,9 @@ function rules_() {
         throw new Error('RULES の「' + n + '」は "すべて"・"なし"・["撮影区分", …]・{"本人":…,"ほか":…} のどれかにしてください（「ほか」だけ "同じ撮影" も使えます）');
       }
     });
+    if (r && r['まで'] !== undefined && !/^\d{4}-(0[1-9]|1[0-2])$/.test(r['まで'])) {
+      throw new Error('RULES の「' + n + '」の「まで」は "2027-12" のような年-月にしてください');
+    }
   });
   return rules;
 }
@@ -93,9 +97,16 @@ function mine_(rule, shifts, me) {
   return mine;
 }
 
+/** 「まで」がある人の見せる期間の終わり（その次の月の1日）。ない人は空 */
+function until_(rule) {
+  var m = rule && typeof rule === 'object' && !Array.isArray(rule) && rule['まで'];
+  return m ? monthStart_(+m.slice(0, 4), +m.slice(5, 7) + 1) : '';
+}
+
 function label_(rule) {
   if (rule && typeof rule === 'object' && !Array.isArray(rule)) {
-    return '本人：' + [].concat(rule['本人']).join('・') + '／ほか：' + [].concat(rule['ほか']).join('・');
+    return '本人：' + [].concat(rule['本人']).join('・') + '／ほか：' + [].concat(rule['ほか']).join('・') +
+      (rule['まで'] ? '／' + rule['まで'] + 'まで' : '');
   }
   return [].concat(rule).join('・');
 }
@@ -106,7 +117,8 @@ function doPost(e) {
   try { given = JSON.parse(e.postData.contents).code; } catch (err) { /* 下で拒否する */ }
   var name = given && Object.keys(codes).filter(function (n) { return codes[n] === given; })[0];
   try {
-    var rule = name ? ruleFor_(rules_(), name) : NOTHING;
+    var rules = rules_();
+    var rule = name ? ruleFor_(rules, name) : NOTHING;
     if (rule === NOTHING) {
       Utilities.sleep(1000);
       return json_('{"error":"passcode"}');
@@ -114,14 +126,17 @@ function doPost(e) {
     var cache = CacheService.getScriptCache();
     var body = cache.get('shifts');
     if (!body) {
-      body = JSON.stringify(readShifts_(new Date()));
+      var far = Object.keys(rules).map(function (n) { return until_(rules[n]); }).sort().pop() || '';
+      body = JSON.stringify(readShifts_(new Date(), far));
       try { cache.put('shifts', body, CACHE_SECONDS); } catch (err) { /* 大きすぎるときは毎回読む */ }
     }
     var all = JSON.parse(body);
+    var to = defaultTo_(new Date()), until = until_(rule);
+    if (until > to) to = until;
     var mine = mine_(rule, all.shifts, name);
     var out = {
-      from: all.from, to: all.to, me: name === '*' ? '' : name,
-      shifts: all.shifts.filter(function (x) { return allowed_(rule, x, name, mine); })
+      from: all.from, to: to, me: name === '*' ? '' : name,
+      shifts: all.shifts.filter(function (x) { return x.d < to && allowed_(rule, x, name, mine); })
         .map(function (x) {
           var o = { d: x.d, n: x.n, s: x.s, e: x.e, t: x.t };
           if (x.m) o.m = x.m;
@@ -142,11 +157,18 @@ function json_(text) {
   return ContentService.createTextOutput(text).setMimeType(ContentService.MimeType.JSON);
 }
 
-/** 先月から3か月先までの、社長が決めた確定シフトとNG日を読む（交通費は取り出さない） */
-function readShifts_(now) {
+/** ふつうの見せる期間の終わり：3か月先の月末の次の日 */
+function defaultTo_(now) {
+  var ym = Utilities.formatDate(now, TZ, 'yyyy-MM').split('-');
+  return monthStart_(+ym[0], +ym[1] + 4);
+}
+
+/** 先月から3か月先まで（until がもっと先ならそこまで）の、社長が決めた確定シフトとNG日を読む（交通費は取り出さない） */
+function readShifts_(now, until) {
   var ym = Utilities.formatDate(now, TZ, 'yyyy-MM').split('-');
   var from = monthStart_(+ym[0], +ym[1] - 1);
-  var to = monthStart_(+ym[0], +ym[1] + 4);
+  var to = defaultTo_(now);
+  if (until && until > to) to = until;
   var date = '日付';
   var query = {
     page_size: 100,
