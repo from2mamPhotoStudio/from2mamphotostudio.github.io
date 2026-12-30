@@ -283,6 +283,33 @@
     });
   });
 
+  safe(function news() {
+    var sec = document.getElementById('news'), list = document.getElementById('news-list');
+    if (!sec || !list || !Array.isArray(DATA.news)) return;
+    var today = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+    DATA.news.forEach(function (n) {
+      if (!n || !n.title || (n.from && today < n.from) || (n.until && today > n.until)) return;
+      var item = el('article', 'news__item'), head = el('div', 'news__head'), body = el('div', 'news__body');
+      head.appendChild(el('p', 'news__label', 'お知らせ'));
+      head.appendChild(el('h2', 'news__title', n.title));
+      if (n.period) head.appendChild(el('p', 'news__period', n.period));
+      var lead = el('p', 'news__lead');
+      (n.lead || []).forEach(function (t) { lead.appendChild(el('span', 'news__line', t)); });
+      body.appendChild(lead);
+      if (n.notes && n.notes.length) {
+        var ul = el('ul', 'news__notes');
+        n.notes.forEach(function (t) { ul.appendChild(el('li', null, t)); });
+        body.appendChild(ul);
+      }
+      if (n.link && n.link.href) {
+        var p = el('p', 'news__link'), a = el('a', 'text-link', n.link.text);
+        a.href = n.link.href; p.appendChild(a); body.appendChild(p);
+      }
+      item.appendChild(head); item.appendChild(body); list.appendChild(item);
+    });
+    sec.hidden = !list.children.length;
+  });
+
   safe(function voices() {
     var list = document.getElementById('voice-list');
     if (!list || !Array.isArray(DATA.voices)) return;
