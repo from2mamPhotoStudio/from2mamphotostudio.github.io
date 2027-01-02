@@ -785,7 +785,7 @@
       if (ls.some(function (l) { return l.kind === 'addon'; })) box.appendChild(el('p', 'note', '同じ日のほかの撮影は、撮影時間が長くなるときにスタジオから時間をご相談します。'));
       var inc = booking.included;
       if (inc && inc.length) box.appendChild(el('p', 'note', '含まれるもの：' + inc.join('、')));
-      $('rv-total-bar').textContent = info.text;
+      $('rv-total-bar').textContent = info.text.replace('／土日祝', '\n土日祝');
       $('rv-live').textContent = '合計 ' + info.text;
     }
     render();
