@@ -276,20 +276,38 @@
       li.appendChild(a);
       list.appendChild(li);
     });
-    var inc = DATA.booking && DATA.booking.included;
-    if (inc && inc.length) $('plans-included').textContent = 'どのプランにも含まれるもの：' + inc.join('、');
-    else $('plans-included').hidden = true;
+
+    var anchor = $('plans-included');
+    function infoBlock(title, rows) {
+      var box = el('div', 'plan-info');
+      box.appendChild(el('h3', 'plan-info__title', title));
+      rows.forEach(function (r) { box.appendChild(el('p', 'plan-info__' + r[1], r[0])); });
+      anchor.parentNode.insertBefore(box, anchor);
+      return box;
+    }
     var ws = surchargeFor(m);
-    if (ws && plans.length) {
-      var wn = el('p', 'note', '土曜・日曜・祝日の撮影は、どのプランも ' + yen(ws.price) + ' が加わります。');
-      $('plans-included').parentNode.insertBefore(wn, $('plans-included'));
-    }
+    if (ws && plans.length) infoBlock('土曜・日曜・祝日の撮影', [['どのプランも ＋' + yen(ws.price), 'main']]);
     if (m.siblings && m.siblings.max > 1) {
-      var sn = el('p', 'note', 'ごきょうだいで同時に撮影すると、いちばん高いプランのお子さま以外は、プラン料金が半額になります'
-        + (m.siblings.twoSlotsFrom ? '（' + m.siblings.twoSlotsFrom + '人以上は撮影時間を2枠お取りします）' : '') + '。'
-        + (m.sameDayAddon ? '同じ日にほかの撮影もご一緒に申し込むと、そのプラン料金も半額です。' : ''));
-      $('plans-included').parentNode.insertBefore(sn, $('plans-included'));
+      var sr = [['いちばん高いプランのお子さま以外は、', 'main'], ['プラン料金が半額になります。', 'main']];
+      if (m.siblings.twoSlotsFrom) sr.push(['※ ' + m.siblings.twoSlotsFrom + '人以上は、撮影時間を2枠お取りします。', 'note']);
+      infoBlock('ごきょうだいの同時撮影', sr);
     }
+    if (m.sameDayAddon) infoBlock('同じ日に、ほかの撮影も', [['ご一緒に申し込むと、', 'main'], ['そのプラン料金も半額になります。', 'main']]);
+
+    var menuOpts = (DATA.options || []).filter(function (o) { return o.showOnMenu && o.appliesTo && o.appliesTo.indexOf(m.id) !== -1; });
+    if (menuOpts.length) {
+      var mo = infoBlock('オプション', []);
+      menuOpts.forEach(function (o) {
+        var it = el('div', 'plan-info__item');
+        it.appendChild(el('p', 'plan-info__main', o.name));
+        it.appendChild(el('p', 'plan-info__main', priceText(o) + (o.unit ? '／1' + o.unit : '')));
+        if (o.note) it.appendChild(el('p', 'plan-info__note', '※ ' + o.note));
+        mo.appendChild(it);
+      });
+    }
+    var inc = DATA.booking && DATA.booking.included;
+    if (inc && inc.length) infoBlock('どのプランにも含まれるもの', inc.map(function (t) { return ['・' + t, 'main']; }));
+    anchor.hidden = true;
   });
 
   if (page === 'reserve') safe(function reservePage() {
@@ -331,8 +349,8 @@
       kidCountSel = el('select', 'field__input'); kidCountSel.id = 'rv-kids';
       for (var k = 1; k <= sib.max; k++) { var ko = el('option', null, k + '人' + (k === 1 ? '' : '（ごきょうだいで同時に撮影）')); ko.value = String(k); kidCountSel.appendChild(ko); }
       cf.appendChild(cl); cf.appendChild(kidCountSel);
-      cf.appendChild(el('p', 'note', 'ごきょうだいで同時に撮影すると、いちばん高いプランのお子さま以外は、プラン料金が半額になります。'
-        + (sib.twoSlotsFrom ? sib.twoSlotsFrom + '人以上のときは、撮影時間を2枠続けてお取りします。' : '')));
+      cf.appendChild(el('p', 'note note--lines', 'ごきょうだいで同時に撮影すると、\nいちばん高いプランのお子さま以外は、\nプラン料金が半額になります。'
+        + (sib.twoSlotsFrom ? '\n※ ' + sib.twoSlotsFrom + '人以上は、撮影時間を2枠お取りします。' : '')));
       group.insertBefore(cf, plansBox);
       firstKidTitle = el('p', 'child-fields__title', '1人目のお子さまのプラン'); firstKidTitle.hidden = true;
       group.insertBefore(firstKidTitle, plansBox);

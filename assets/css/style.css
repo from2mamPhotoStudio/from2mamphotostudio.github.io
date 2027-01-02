@@ -993,3 +993,10 @@ html.jp-wrap textarea, html.jp-wrap input { word-break: normal; }
   .news__body { grid-column: 8 / span 5; }
   .news__lead { margin-top: 0; }
 }
+
+.plan-info { margin: 0 0 2em; }
+.plan-info__title { margin: 0 0 .4em; font-size: 1em; font-weight: 600; line-height: 1.8; }
+.plan-info p { margin: 0; line-height: 1.9; }
+.plan-info__note { font-size: var(--fs-small); color: var(--color-ink-soft); }
+.plan-info__item + .plan-info__item { margin-top: 1.1em; }
+.faq__a p, .note--lines, [data-bind="pricing-notice"] { white-space: pre-line; }

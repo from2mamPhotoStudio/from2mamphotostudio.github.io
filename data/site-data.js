@@ -485,6 +485,11 @@ window.FROM2MAM_DATA = {
       note: "平日のお参り用レンタルは、プランに含まれています。" },
     { id: "omairi-dressing", name: "平日お参り時の着付け・ヘアセット", price: 3300, priceStatus: "confirmed", unit: "回", maxQty: null,
       appliesTo: ["shichigosan"], note: "" },
+
+    { id: "parent-dressing", name: "ママ・パパの着付け（お手持ちの着物）", price: 3300, priceStatus: "confirmed", unit: "名", maxQty: 2,
+      appliesTo: ["shichigosan"], showOnMenu: true, note: "お着物はお持ち込みください。" },
+    { id: "parent-hair", name: "ママ・パパのヘアセット", price: 3300, priceStatus: "confirmed", unit: "名", maxQty: 2,
+      appliesTo: ["shichigosan"], showOnMenu: true, note: "着付けとご一緒にお選びください。" },
     { id: "trip", name: "出張撮影（スタジオから30分以内）", price: 8800, priceStatus: "confirmed", unit: "回", maxQty: 1,
       appliesTo: ["baby", "newborn", "100days", "shichigosan", "birthday", "omiyamairi", "seijin", "graduation", "pet", "anniversary", "maternity", "kanreki"], note: "スタジオから30分以内の場所への出張です。駐車場代はいただきません。" }
   ],
@@ -527,7 +532,7 @@ window.FROM2MAM_DATA = {
     { q: "載っている料金のほかに、お金はかかりますか？",
       a: "衣装や台紙を追加しなければ、載っている料金だけです（税込）。土日祝の撮影は、どのプランも5,500円が加わります。衣装の追加は1着3,300円、六切りアルバム台紙の追加は1冊6,600円です。" },
     { q: "撮影のときの着付けやヘアセットは、別料金ですか？",
-      a: "撮影のときの着付けとヘアセットは、プランの料金に含まれています。ただし、成人式のライト（メンズ・レディース）は着付けだけで、ヘアセットは含まれていません。" },
+      a: "撮影のときの着付けとヘアセットは、プランの料金に含まれています。ただし、成人式のライト（メンズ・レディース）は着付けだけで、ヘアセットは含まれていません。\n\n七五三で、ママ・パパもお手持ちの着物を着るとき\n・着付け　1名 3,300円\n・ヘアセット　1名 3,300円" },
     { q: "写真はいつ、どうやって受け取れますか？",
       a: "撮影から2週間以内に、LINE で写真のデータをお送りします。台紙と高画質のデータは、約1か月で郵送します。" },
     { q: "支払い方法は何がありますか？",
@@ -595,7 +600,7 @@ window.FROM2MAM_DATA = {
     displayPrices: true,
     currency: "JPY",
     taxIncluded: true,
-    notice: "料金はすべて税込です。プランと料金は、各メニューのページでご案内しています。"
+    notice: "料金はすべて税込です。\nプランと料金は、各メニューのページで\nご案内しています。"
   }
 
 };
